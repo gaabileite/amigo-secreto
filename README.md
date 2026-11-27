@@ -10,7 +10,7 @@ sorteio de amigo secreto sem cadastro. adiciona nome e email da galera, a gente 
 - definir local, dia e hora do evento
 - definir o valor do presente: no máximo, no mínimo ou mais ou menos
 - o rascunho fica salvo no navegador até o sorteio ser feito
-- português e inglês: o app abre sempre em português; o inglês é ativado no botão **pt / en** do topo (a escolha fica salva) e o email sai no idioma de quem organizou (com r$ ou $)
+- duas páginas: **/pt-br** (português, padrão) e **/en-us** (inglês). a raiz `/` leva pro português, o botão **pt / en** do topo troca de página sem perder o que já foi digitado, e o email sai no idioma da página (com r$ ou $)
 
 ## rodando
 
@@ -54,6 +54,8 @@ limites bons de saber:
 ## como funciona
 
 - `public/`: front em html/css/js puro, com os tokens do design system em `tokens.css`
+- `src/pagina.html`: modelo das páginas, com marcadores `{{chave}}` pros textos
+- `scripts/gerar-paginas.js`: gera `public/pt-br.html` e `public/en-us.html` a partir do modelo
 - `public/i18n.js`: textos da interface em português e inglês
 - `lib/mensagens.js`: textos do servidor e do email nos dois idiomas
 - `public/regras.js`: validação dos campos no navegador ("email inválido", "falta o nome", "email repetido"…)
@@ -66,6 +68,19 @@ limites bons de saber:
 - `lib/email.js`: template do email
 
 o sorteio acontece no servidor e o resultado nunca volta pro navegador, por isso nem quem organiza consegue ver.
+
+## mudando textos ou o layout
+
+as páginas `public/pt-br.html` e `public/en-us.html` são geradas, não edite elas direto:
+
+1. mude o texto em `public/i18n.js` (nos dois idiomas) ou o layout em `src/pagina.html`
+2. rode:
+
+```bash
+npm run paginas
+```
+
+3. faça o commit dos arquivos gerados junto. os testes avisam se alguém esquecer de gerar
 
 ## testes
 

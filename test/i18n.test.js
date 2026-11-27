@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TEXTOS, t, idiomaInicial, normalizarIdioma, IDIOMAS } from '../public/i18n.js';
+import { TEXTOS, t, idiomaDaPagina, normalizarIdioma, IDIOMAS } from '../public/i18n.js';
 import { MENSAGENS, EMAIL } from '../lib/mensagens.js';
 import { errosPessoas, erroRegra, erroValor, erroData, errosGerais } from '../public/regras.js';
 
@@ -41,12 +41,11 @@ describe('dicionários', () => {
     }
   });
 
-  test('toda chave usada no html existe no dicionário', () => {
-    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  test('toda chave usada no modelo da página existe no dicionário', () => {
+    const html = readFileSync(new URL('../src/pagina.html', import.meta.url), 'utf8');
     const chaves = new Set();
-    for (const m of html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)) chaves.add(m[1]);
-    for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) {
-      for (const par of m[1].split(';')) chaves.add(par.split(':')[1]);
+    for (const m of html.matchAll(/\{\{\{?\s*([\w.]+)\s*\}?\}\}/g)) {
+      if (!m[1].startsWith('pagina.') && m[1] !== 'aviso') chaves.add(m[1]);
     }
     assert.ok(chaves.size > 30, `só achei ${chaves.size} chaves`);
     for (const k of chaves) {
@@ -84,19 +83,16 @@ describe('t()', () => {
   });
 });
 
-describe('idiomaInicial', () => {
-  test('respeita o idioma escolhido no botão', () => {
-    assert.equal(idiomaInicial('en'), 'en');
-    assert.equal(idiomaInicial('pt'), 'pt');
+describe('idiomaDaPagina', () => {
+  test('lê o lang do <html>', () => {
+    assert.equal(idiomaDaPagina('pt-BR'), 'pt');
+    assert.equal(idiomaDaPagina('en-US'), 'en');
+    assert.equal(idiomaDaPagina('EN'), 'en');
   });
-  test('sem escolha: sempre português', () => {
-    assert.equal(idiomaInicial(null), 'pt');
-    assert.equal(idiomaInicial(undefined), 'pt');
-    assert.equal(idiomaInicial(''), 'pt');
-  });
-  test('valor salvo inválido cai pro português', () => {
-    assert.equal(idiomaInicial('klingon'), 'pt');
-    assert.equal(idiomaInicial('en-US'), 'pt');
+  test('sem lang ou desconhecido: português', () => {
+    assert.equal(idiomaDaPagina(''), 'pt');
+    assert.equal(idiomaDaPagina(undefined), 'pt');
+    assert.equal(idiomaDaPagina('fr-FR'), 'pt');
   });
 });
 

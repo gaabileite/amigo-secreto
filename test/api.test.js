@@ -182,7 +182,7 @@ describe('arquivos do site', () => {
     const html = await (await fetch(srv.url)).text();
     assert.match(html, /<symbol id="presente"/);
     assert.match(html, /<use href="#presente"\/>/);
-    assert.match(html, /rel="icon" href="img\/logo-icone\.svg"/);
+    assert.match(html, /rel="icon" href="\/img\/logo-icone\.svg"/);
   });
 
   for (const arq of ['app.js', 'app.css', 'regras.js', 'tokens.css', 'img/logo-icone.svg', 'img/og.png', 'img/apple-touch-icon.png']) {

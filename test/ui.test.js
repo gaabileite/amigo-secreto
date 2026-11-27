@@ -23,19 +23,15 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await srv?.fechar();
   });
 
-  async function abrir(locale = 'pt-BR') {
+  async function abrir(locale = 'pt-BR', caminho = '/') {
     const page = await browser.newPage({ reducedMotion: 'reduce', locale });
     const erros = [];
     page.on('pageerror', (e) => erros.push(e.message));
-    await page.goto(srv.url);
+    await page.goto(srv.url + caminho);
     page.errosJs = erros;
     return page;
   }
-  async function abrirEmIngles() {
-    const page = await abrir('en-US');
-    await page.click('[data-lang="en"]');
-    return page;
-  }
+  const abrirEmIngles = () => abrir('en-US', '/en-us');
   const nome = (page, i) => page.locator('.pessoa').nth(i).locator('[data-k="nome"]');
   const email = (page, i) => page.locator('.pessoa').nth(i).locator('[data-k="email"]');
   const msg = (page, i, k) => page.locator('.pessoa').nth(i).locator(`[data-msg="${k}"]`);
@@ -216,25 +212,28 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.close();
   });
 
-  // ---------- idiomas ----------
+  // ---------- idiomas: /pt-br e /en-us ----------
   const textoVisivel = (page) => page.evaluate(() => document.body.innerText);
 
-  test('abre em português mesmo com o navegador em inglês', async () => {
+  test('a raiz abre a página em português, mesmo com navegador em inglês', async () => {
     const page = await abrir('en-US');
+    assert.equal(new URL(page.url()).pathname, '/pt-br');
     assert.equal(await page.getAttribute('html', 'lang'), 'pt-BR');
     assert.equal(await page.locator('#sortear').textContent(), 'realizar sorteio');
-    assert.equal(await page.locator('[data-lang="pt"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.lang-btn[aria-current="page"]').textContent(), 'pt');
     assert.deepEqual(page.errosJs, []);
     await page.close();
   });
 
-  test('o inglês aparece só pelo botão, e por completo', async () => {
+  test('/en-us abre direto em inglês, por completo', async () => {
     const page = await abrirEmIngles();
-    assert.equal(await page.getAttribute('html', 'lang'), 'en');
+    assert.equal(new URL(page.url()).pathname, '/en-us');
+    assert.equal(await page.getAttribute('html', 'lang'), 'en-US');
     assert.equal(await page.title(), 'mimmo. — secret santa, no sign-up');
     assert.equal(await page.locator('#sortear').textContent(), 'draw names');
-    assert.equal(await page.locator('[data-lang="en"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.lang-btn[aria-current="page"]').textContent(), 'en');
     assert.equal(await nome(page, 0).getAttribute('placeholder'), 'name');
+    assert.match(await page.locator('#contador').textContent(), /0 people · 3 to go/);
     const txt = await textoVisivel(page);
     assert.match(txt, /draw,\s*wrap,\s*surprise\./);
     assert.ok(!/regrinhas|adicionar pessoa|realizar sorteio|pessoas na roda/.test(txt), 'sobrou português');
@@ -242,15 +241,17 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.close();
   });
 
-  test('abre em português com o navegador em português', async () => {
-    const page = await abrir('pt-BR');
+  test('o botão leva de uma página pra outra', async () => {
+    const page = await abrir();
+    await Promise.all([page.waitForURL('**/en-us'), page.click('.lang-btn[href="/en-us"]')]);
+    assert.equal(await page.getAttribute('html', 'lang'), 'en-US');
+    await Promise.all([page.waitForURL('**/pt-br'), page.click('.lang-btn[href="/pt-br"]')]);
     assert.equal(await page.getAttribute('html', 'lang'), 'pt-BR');
-    assert.equal(await page.locator('[data-lang="pt"]').getAttribute('aria-pressed'), 'true');
     await page.close();
   });
 
-  test('botão troca o idioma na hora, sem perder o que foi digitado', async () => {
-    const page = await abrir('pt-BR');
+  test('trocar de página não perde o que foi digitado', async () => {
+    const page = await abrir();
     await page.fill('#nome', 'Natal');
     await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
     await page.selectOption('#regra-a', { label: 'Ana' });
@@ -259,35 +260,23 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.click('.chip[data-tipo="limite"]');
     await page.fill('#valor', '30');
 
-    await page.click('[data-lang="en"]');
-    assert.equal(await page.getAttribute('html', 'lang'), 'en');
-    assert.equal(await page.locator('[data-lang="en"]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('[data-lang="pt"]').getAttribute('aria-pressed'), 'false');
+    await Promise.all([page.waitForURL('**/en-us'), page.click('.lang-btn[href="/en-us"]')]);
     assert.equal(await page.locator('#t-galera').textContent(), 'who’s in');
     assert.equal(await page.locator('.money-pre').textContent(), '$');
     assert.match(await page.locator('.regra').textContent(), /Ana\s+can’t draw\s+Bia/);
     assert.match(await page.locator('#contador').textContent(), /3 people ✓/);
     assert.match(await page.locator('#r-lista').textContent(), /the gift\s*up to \$30/);
-    // o que foi digitado continua lá
     assert.equal(await page.locator('#nome').inputValue(), 'Natal');
     assert.equal(await nome(page, 2).inputValue(), 'Caio');
+    assert.equal(await page.locator('.chip[data-tipo="limite"]').getAttribute('aria-pressed'), 'true');
 
-    await page.click('[data-lang="pt"]');
+    await Promise.all([page.waitForURL('**/pt-br'), page.click('.lang-btn[href="/pt-br"]')]);
     assert.equal(await page.locator('#t-galera').textContent(), 'quem vai participar');
     assert.match(await page.locator('#r-lista').textContent(), /o mimo\s*até r\$\s?30/);
     await page.close();
   });
 
-  test('a escolha de idioma fica salva', async () => {
-    const page = await abrir('pt-BR');
-    await page.click('[data-lang="en"]');
-    await page.reload();
-    assert.equal(await page.getAttribute('html', 'lang'), 'en');
-    assert.equal(await page.locator('#sortear').textContent(), 'draw names');
-    await page.close();
-  });
-
-  test('mensagens dos campos em inglês e trocam junto com o idioma', async () => {
+  test('mensagens dos campos em inglês', async () => {
     const page = await abrirEmIngles();
     await nome(page, 0).fill('Ana');
     await email(page, 0).fill('ana@');
@@ -297,10 +286,10 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     assert.equal(await msg(page, 1, 'nome').textContent(), 'missing name');
     await page.click('#sortear');
     assert.match(await page.locator('#erros').textContent(), /1 more person needed|people need fixing/);
-    await page.click('[data-lang="pt"]');
-    assert.equal(await msg(page, 0, 'email').textContent(), 'email inválido');
-    assert.equal(await msg(page, 1, 'nome').textContent(), 'falta o nome');
-    assert.match(await page.locator('#erros').textContent(), /precisa|precisam|falta/);
+    await page.fill('#valor', '0');
+    assert.equal(await page.locator('#valor-msg').textContent(), 'invalid amount');
+    await page.click('#add-regra');
+    assert.equal(await page.locator('#regra-msg').textContent(), 'pick both people');
     await page.close();
   });
 
@@ -315,18 +304,16 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.locator('#pronto').waitFor({ state: 'visible' });
     assert.match(await page.locator('#p-msg').textContent(), /“Office Party” is done and 3 people got an email/);
     assert.match(await page.locator('.pronto-title').textContent(), /done, names drawn\./);
+    assert.equal(await page.locator('#novo').textContent(), 'start a new draw');
     assert.equal(srv.transporte.enviados.length, 3);
     for (const m of srv.transporte.enviados) {
       assert.match(m.subject, /office party: your secret santa match is here/);
       assert.match(m.text, /the gift: at least \$20\.00/);
     }
-    // trocar o idioma na tela final também traduz a mensagem
-    await page.click('[data-lang="pt"]');
-    assert.match(await page.locator('#p-msg').textContent(), /3 pessoas receberam/);
     await page.close();
   });
 
-  test('erro do servidor vem no idioma escolhido', async () => {
+  test('erro do servidor vem em inglês na página em inglês', async () => {
     const page = await abrirEmIngles();
     await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
     await page.selectOption('#regra-a', { label: 'Ana' });

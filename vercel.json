@@ -1,6 +1,60 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/pt-br",
+      "permanent": false
+    },
+    {
+      "source": "/index",
+      "destination": "/pt-br",
+      "permanent": false
+    },
+    {
+      "source": "/pt",
+      "destination": "/pt-br",
+      "permanent": false
+    },
+    {
+      "source": "/br",
+      "destination": "/pt-br",
+      "permanent": false
+    },
+    {
+      "source": "/en",
+      "destination": "/en-us",
+      "permanent": false
+    },
+    {
+      "source": "/us",
+      "destination": "/en-us",
+      "permanent": false
+    },
+    {
+      "source": "/PT-BR",
+      "destination": "/pt-br",
+      "permanent": true
+    },
+    {
+      "source": "/pt-BR",
+      "destination": "/pt-br",
+      "permanent": true
+    },
+    {
+      "source": "/EN-US",
+      "destination": "/en-us",
+      "permanent": true
+    },
+    {
+      "source": "/en-US",
+      "destination": "/en-us",
+      "permanent": true
+    }
+  ],
   "functions": {
     "api/sorteio.js": {
       "maxDuration": 60,
@@ -11,8 +65,14 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     }
   ]

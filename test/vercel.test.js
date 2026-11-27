@@ -145,7 +145,10 @@ describe('arquivos de deploy', () => {
   test('vercel.json é válido e aponta pros lugares certos', () => {
     const cfg = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url)));
     assert.equal(cfg.outputDirectory, 'public');
-    assert.ok(existsSync(new URL('../public/index.html', import.meta.url)));
+    assert.ok(existsSync(new URL('../public/pt-br.html', import.meta.url)));
+    assert.ok(existsSync(new URL('../public/en-us.html', import.meta.url)));
+    assert.equal(cfg.cleanUrls, true, 'cleanUrls serve /pt-br a partir de pt-br.html');
+    assert.equal(cfg.trailingSlash, false);
     for (const arq of Object.keys(cfg.functions)) assert.ok(existsSync(new URL(`../${arq}`, import.meta.url)), arq);
     assert.ok(cfg.functions['api/sorteio.js'].maxDuration <= 60);
   });
@@ -166,5 +169,6 @@ describe('arquivos de deploy', () => {
     const ign = readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8');
     assert.match(ign, /^\.env$/m);
     assert.match(ign, /^test\/$/m);
+    assert.match(ign, /^src\/$/m);
   });
 });

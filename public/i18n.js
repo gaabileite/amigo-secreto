@@ -213,9 +213,10 @@ export const TEXTOS = {
 
 export const normalizarIdioma = (i) => (IDIOMAS.includes(i) ? i : PADRAO);
 
-/** idioma inicial: o que a pessoa escolheu no botão, senão português */
-export function idiomaInicial(salvo) {
-  return IDIOMAS.includes(salvo) ? salvo : PADRAO;
+/** idioma de uma página pelo atributo lang do <html> (pt-BR → pt, en-US → en) */
+export function idiomaDaPagina(lang) {
+  const base = String(lang || '').slice(0, 2).toLowerCase();
+  return IDIOMAS.includes(base) ? base : PADRAO;
 }
 
 /** traduz uma chave. cai pro português se faltar no idioma pedido */

@@ -1,17 +1,14 @@
 import {
   MINIMO, linhaVazia, errosPessoas, pessoasValidas, erroRegra, erroValor, erroData, errosGerais,
 } from './regras.js';
-import { t as traduzir, idiomaInicial, IDIOMAS, LOCALE, MOEDA } from './i18n.js';
+import { t as traduzir, idiomaDaPagina, LOCALE, MOEDA } from './i18n.js';
 
 const $ = (s, el = document) => el.querySelector(s);
+// o rascunho é o mesmo nas duas páginas: trocar de idioma não perde o que foi digitado
 const DRAFT_KEY = 'mimo:rascunho';
-const IDIOMA_KEY = 'mimo:idioma';
 
-// ---------- idioma ----------
-function lerIdiomaSalvo() {
-  try { return localStorage.getItem(IDIOMA_KEY); } catch { return null; }
-}
-let idioma = idiomaInicial(lerIdiomaSalvo());
+// ---------- idioma: cada página (/pt-br, /en-us) já vem no seu idioma ----------
+const idioma = idiomaDaPagina(document.documentElement.lang);
 const t = (chave, vars) => traduzir(idioma, chave, vars);
 
 let uid = 0;
@@ -378,45 +375,9 @@ if (reduz || !('IntersectionObserver' in window)) {
   reveals.forEach((r) => io.observe(r));
 }
 
-// ---------- troca de idioma ----------
-function aplicarIdioma() {
-  const html = document.documentElement;
-  html.lang = idioma === 'pt' ? 'pt-BR' : 'en';
-  document.title = t('meta.title');
-  document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'));
-  document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-html]').forEach((n) => { n.innerHTML = t(n.dataset.i18nHtml); });
-  document.querySelectorAll('[data-i18n-attr]').forEach((n) => {
-    for (const par of n.dataset.i18nAttr.split(';')) {
-      const [attr, chave] = par.split(':');
-      n.setAttribute(attr, t(chave));
-    }
-  });
-  document.querySelectorAll('.lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === idioma)));
-  if (!el.sortear.classList.contains('loading')) el.sortear.textContent = t('resumo.sortear');
-
-  // partes geradas pelo js
-  renderPessoas();
-  renderSelects();
-  renderRegras();
-  renderResumo();
-  if (state.data) renderMsgData();
-  if (state.valor !== '') renderMsgValor();
-  if (el.regraMsg.textContent) el.regraMsg.textContent = '';
-  if (!tentouSortear) mostrarErros([]);
-  renderPronto();
-  html.classList.add('i18n-ok');
-}
-
-document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => {
-  if (!IDIOMAS.includes(b.dataset.lang) || b.dataset.lang === idioma) return;
-  idioma = b.dataset.lang;
-  try { localStorage.setItem(IDIOMA_KEY, idioma); } catch { /* ignora */ }
-  aplicarIdioma();
-}));
-
 el.data.min = hojeISO();
 carregarRascunho();
 renderTudo();
-aplicarIdioma();
+if (state.data) renderMsgData();
+if (state.valor !== '') renderMsgValor();
 

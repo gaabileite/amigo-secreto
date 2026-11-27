@@ -54,9 +54,8 @@ input::placeholder { text-transform: lowercase; }
   transition: background-color var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard);
 }
 .lang-btn:hover { color: var(--ink); }
-.lang-btn[aria-pressed="true"] { background: var(--surface-inverse); color: var(--on-inverse); }
-/* evita mostrar o português por um instante pra quem abre em inglês */
-html[lang="en"]:not(.i18n-ok) [data-i18n], html[lang="en"]:not(.i18n-ok) [data-i18n-html] { visibility: hidden; }
+.lang-btn { text-decoration: none; display: inline-block; }
+.lang-btn[aria-current="page"] { background: var(--surface-inverse); color: var(--on-inverse); pointer-events: none; }
 .gh {
   display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none;
   border-radius: var(--radius-pill); background: var(--surface-inverse); color: var(--on-inverse);
