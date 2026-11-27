@@ -147,11 +147,11 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.close();
   });
 
-  test('no celular, o topo não mostra etiquetas e nada sai da tela', async () => {
+  test('no celular, nada do topo sai da tela e os selos aparecem', async () => {
     for (const [largura, caminho] of [[320, '/pt-br'], [375, '/en-us'], [402, '/en-us'], [430, '/pt-br'], [700, '/en-us']]) {
       const page = await browser.newPage({ viewport: { width: largura, height: 800 }, reducedMotion: 'reduce' });
       await page.goto(srv.url + caminho);
-      for (const tag of await page.locator('.nav-tags .tag').all()) assert.ok(!(await tag.isVisible()), `${largura}px: etiqueta visível`);
+      assert.ok(await page.locator('.selos').isVisible(), `${largura}px: selos sumiram`);
       assert.ok(await page.locator('a.autora').isVisible(), `${largura}px`);
       const sobra = await page.evaluate(() => {
         const b = document.querySelector('a.autora').getBoundingClientRect();
@@ -163,13 +163,15 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     }
   });
 
-  test('no desktop, as etiquetas aparecem numa linha só', async () => {
+  test('topo sem caixinhas; os selos ficam no destaque principal, sem quebrar', async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     await page.goto(srv.url + '/en-us');
-    for (const tag of await page.locator('.nav-tags .tag').all()) {
-      assert.ok(await tag.isVisible());
-      const h = (await tag.boundingBox()).height;
-      assert.ok(h < 34, `etiqueta quebrou linha (altura ${h})`);
+    assert.equal(await page.locator('.nav .tag').count(), 0);
+    assert.equal(await page.locator('.hero .selos li').count(), 3);
+    assert.match(await page.locator('.selos').textContent(), /no sign-up[\s\S]*free[\s\S]*actually secret/);
+    for (const li of await page.locator('.selos li').all()) {
+      const h = (await li.boundingBox()).height;
+      assert.ok(h < 30, `selo quebrou linha (altura ${h})`);
     }
     await page.close();
   });

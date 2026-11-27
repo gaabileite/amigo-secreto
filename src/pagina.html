@@ -45,9 +45,6 @@
   <header class="nav">
     <a class="logo" href="{{pagina.caminho}}" aria-label="{{nav.home}}"><svg class="logo-icone" aria-hidden="true"><use href="#presente"/></svg><span class="logo-txt">mimmo<span class="logo-ponto">.</span></span></a>
     <div class="nav-tags">
-      <span class="tag">{{nav.tag1}}</span>
-      <span class="tag tag--hide-sm">{{nav.tag2}}</span>
-      <span class="tag tag--hide-sm">{{nav.tag3}}</span>
       <nav class="lang" aria-label="{{nav.idioma}}">
         <a class="lang-btn" href="/pt-br" hreflang="pt-BR" lang="pt-BR" title="português"{{pagina.atualPt}}>pt</a>
         <a class="lang-btn" href="/en-us" hreflang="en-US" lang="en-US" title="english"{{pagina.atualEn}}>en</a>
@@ -64,7 +61,14 @@
           <span class="w">{{hero.w1}}</span> <span class="w">{{hero.w2}}</span> <span class="w accent">{{hero.w3}}</span>
         </h1>
         <p class="hero-sub">{{hero.sub}}</p>
-        <a class="btn btn--primary btn--lg" href="#form">{{hero.cta}}</a>
+        <div class="hero-acao">
+          <a class="btn btn--primary btn--lg" href="#form">{{hero.cta}}</a>
+          <ul class="selos">
+            <li>{{nav.tag1}}</li>
+            <li>{{nav.tag2}}</li>
+            <li>{{nav.tag3}}</li>
+          </ul>
+        </div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="blk blk--ink"></div>

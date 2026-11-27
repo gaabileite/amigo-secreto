@@ -67,10 +67,11 @@ input::placeholder { text-transform: lowercase; }
 .autora:hover { transform: translateY(-1px); opacity: .88; }
 .autora-seta { transition: transform var(--dur-fast) var(--ease-standard); }
 .autora:hover .autora-seta { transform: translate(2px, -2px); }
-.tag {
-  font: var(--text-caption); padding: 6px 12px; border-radius: var(--radius-pill); white-space: nowrap;
-  border: 1px solid var(--line-strong); color: var(--ink); background: var(--surface);
-}
+/* selos (sem cadastro, grátis, secreto de verdade): texto solto com ✓, sem caixinha */
+.hero-acao { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
+.selos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.selos li { display: inline-flex; align-items: center; gap: 6px; font: var(--text-body); font-size: 14px; color: var(--ink-muted); white-space: nowrap; }
+.selos li::before { content: "✓"; color: var(--accent-text); font-weight: 600; }
 
 main { padding: 0 clamp(16px, 4vw, 40px); max-width: 1240px; margin: 0 auto; }
 
@@ -307,8 +308,6 @@ input[type="date"], input[type="time"] { color-scheme: light dark; }
   .hero { grid-template-columns: 1fr; }
   .hero-art { max-width: 320px; aspect-ratio: 4 / 3; order: -1; }
   .steps { grid-template-columns: 1fr; margin-bottom: var(--space-6); }
-  /* no celular, o topo fica só com logo, idioma e gabileite.dev */
-  .nav-tags .tag { display: none; }
   .nav { padding-left: 16px; padding-right: 16px; }
   .logo { font-size: 26px; }
   .pessoa { grid-template-columns: 1fr 40px; row-gap: var(--space-2); grid-template-areas: "nome rm" "email rm"; padding: var(--space-2) 0; border-top: 1px solid var(--line); }
