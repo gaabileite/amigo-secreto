@@ -136,3 +136,32 @@ describe('validar', () => {
     assert.ok(dados.local.length <= 140);
   });
 });
+
+describe('validar em inglês', () => {
+  const en = (extra) => validar({ idioma: 'en', ...extra });
+
+  test('guarda o idioma nos dados (padrão pt)', () => {
+    assert.equal(validar({ participantes: tres() }).dados.idioma, 'pt');
+    assert.equal(en({ participantes: tres() }).dados.idioma, 'en');
+    assert.equal(validar({ idioma: 'zz', participantes: tres() }).dados.idioma, 'pt');
+  });
+
+  test('mensagens em inglês', () => {
+    const p = [{ nome: '', email: 'a@x.com' }, { nome: 'Bia', email: '' }, { nome: 'Caio', email: 'c@' }, { nome: 'D', email: 'a@x.com' }];
+    const { erros } = en({ participantes: p, restricoes: [[0, 9], [1, 1]], valor: { quantia: -1 }, data: 'ontem' });
+    for (const esperado of [
+      'person 1 is missing a name.',
+      'Bia is missing an email.',
+      'invalid email: Caio.',
+      'duplicate email: a@x.com.',
+      'a rule points to someone who isn’t on the list.',
+      'a rule needs two different people.',
+      'invalid gift budget.',
+      'invalid date.',
+    ]) assert.ok(erros.includes(esperado), `faltou: ${esperado}\nveio: ${erros.join(' | ')}`);
+  });
+
+  test('mínimo de pessoas em inglês', () => {
+    assert.ok(en({ participantes: [] }).erros.includes('you need at least 3 people for the draw.'));
+  });
+});

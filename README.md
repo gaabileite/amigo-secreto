@@ -10,6 +10,7 @@ sorteio de amigo secreto sem cadastro. adiciona nome e email da galera, a gente 
 - definir local, dia e hora do evento
 - definir o valor do presente: no máximo, no mínimo ou mais ou menos
 - o rascunho fica salvo no navegador até o sorteio ser feito
+- português e inglês: abre no idioma do navegador, dá pra trocar no botão **pt / en** do topo, e o email sai no idioma de quem organizou (com r$ ou $)
 
 ## rodando
 
@@ -53,6 +54,8 @@ limites bons de saber:
 ## como funciona
 
 - `public/`: front em html/css/js puro, com os tokens do design system em `tokens.css`
+- `public/i18n.js`: textos da interface em português e inglês
+- `lib/mensagens.js`: textos do servidor e do email nos dois idiomas
 - `public/regras.js`: validação dos campos no navegador ("email inválido", "falta o nome", "email repetido"…)
 - `server.js`: sobe o servidor no seu computador (`npm start`)
 - `api/sorteio.js`: a mesma api como função da vercel
@@ -70,7 +73,7 @@ o sorteio acontece no servidor e o resultado nunca volta pro navegador, por isso
 npm test
 ```
 
-- **unitários**: sorteio (restrições, casos impossíveis, distribuição justa), validação, template do email e regras do formulário
+- **unitários**: dicionários de idioma (mesmas chaves nos dois, nada em português sobrando no inglês), sorteio (restrições, casos impossíveis, distribuição justa), validação, template do email e regras do formulário
 - **integração**: a api de ponta a ponta com um envio de email falso (sucesso, erros, falha parcial ou total de envio), inclusive simulando o jeito que a vercel entrega as requisições
 - **interface**: navegador de verdade com playwright (mensagens dos campos, regrinhas, fluxo completo). são pulados se o playwright não estiver instalado. para rodar:
 

@@ -23,8 +23,8 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await srv?.fechar();
   });
 
-  async function abrir() {
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
+  async function abrir(locale = 'pt-BR') {
+    const page = await browser.newPage({ reducedMotion: 'reduce', locale });
     const erros = [];
     page.on('pageerror', (e) => erros.push(e.message));
     await page.goto(srv.url);
@@ -208,6 +208,119 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.reload();
     assert.equal(await page.locator('#nome').inputValue(), 'Rascunho');
     assert.equal(await nome(page, 0).inputValue(), 'Ana');
+    await page.close();
+  });
+
+  // ---------- idiomas ----------
+  const textoVisivel = (page) => page.evaluate(() => document.body.innerText);
+
+  test('abre em inglês quando o navegador está em inglês', async () => {
+    const page = await abrir('en-US');
+    assert.equal(await page.getAttribute('html', 'lang'), 'en');
+    assert.equal(await page.title(), 'mimo. — secret santa, no sign-up');
+    assert.equal(await page.locator('#sortear').textContent(), 'draw names');
+    assert.equal(await page.locator('[data-lang="en"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await nome(page, 0).getAttribute('placeholder'), 'name');
+    const txt = await textoVisivel(page);
+    assert.match(txt, /draw,\s*wrap,\s*surprise\./);
+    assert.ok(!/regrinhas|adicionar pessoa|realizar sorteio|pessoas na roda/.test(txt), 'sobrou português');
+    assert.deepEqual(page.errosJs, []);
+    await page.close();
+  });
+
+  test('abre em português quando o navegador está em português', async () => {
+    const page = await abrir('pt-BR');
+    assert.equal(await page.getAttribute('html', 'lang'), 'pt-BR');
+    assert.equal(await page.locator('[data-lang="pt"]').getAttribute('aria-pressed'), 'true');
+    await page.close();
+  });
+
+  test('botão troca o idioma na hora, sem perder o que foi digitado', async () => {
+    const page = await abrir('pt-BR');
+    await page.fill('#nome', 'Natal');
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+    await page.selectOption('#regra-a', { label: 'Ana' });
+    await page.selectOption('#regra-b', { label: 'Bia' });
+    await page.click('#add-regra');
+    await page.click('.chip[data-tipo="limite"]');
+    await page.fill('#valor', '30');
+
+    await page.click('[data-lang="en"]');
+    assert.equal(await page.getAttribute('html', 'lang'), 'en');
+    assert.equal(await page.locator('[data-lang="en"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-lang="pt"]').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('#t-galera').textContent(), 'who’s in');
+    assert.equal(await page.locator('.money-pre').textContent(), '$');
+    assert.match(await page.locator('.regra').textContent(), /Ana\s+can’t draw\s+Bia/);
+    assert.match(await page.locator('#contador').textContent(), /3 people ✓/);
+    assert.match(await page.locator('#r-lista').textContent(), /the gift\s*up to \$30/);
+    // o que foi digitado continua lá
+    assert.equal(await page.locator('#nome').inputValue(), 'Natal');
+    assert.equal(await nome(page, 2).inputValue(), 'Caio');
+
+    await page.click('[data-lang="pt"]');
+    assert.equal(await page.locator('#t-galera').textContent(), 'quem vai participar');
+    assert.match(await page.locator('#r-lista').textContent(), /o mimo\s*até r\$\s?30/);
+    await page.close();
+  });
+
+  test('a escolha de idioma fica salva', async () => {
+    const page = await abrir('pt-BR');
+    await page.click('[data-lang="en"]');
+    await page.reload();
+    assert.equal(await page.getAttribute('html', 'lang'), 'en');
+    assert.equal(await page.locator('#sortear').textContent(), 'draw names');
+    await page.close();
+  });
+
+  test('mensagens dos campos em inglês e trocam junto com o idioma', async () => {
+    const page = await abrir('en-US');
+    await nome(page, 0).fill('Ana');
+    await email(page, 0).fill('ana@');
+    await email(page, 1).fill('b@x.com');
+    await nome(page, 2).focus();
+    assert.equal(await msg(page, 0, 'email').textContent(), 'invalid email');
+    assert.equal(await msg(page, 1, 'nome').textContent(), 'missing name');
+    await page.click('#sortear');
+    assert.match(await page.locator('#erros').textContent(), /1 more person needed|people need fixing/);
+    await page.click('[data-lang="pt"]');
+    assert.equal(await msg(page, 0, 'email').textContent(), 'email inválido');
+    assert.equal(await msg(page, 1, 'nome').textContent(), 'falta o nome');
+    assert.match(await page.locator('#erros').textContent(), /precisa|precisam|falta/);
+    await page.close();
+  });
+
+  test('fluxo completo em inglês: email sai em inglês', async () => {
+    srv.transporte.enviados.length = 0;
+    const page = await abrir('en-US');
+    await page.fill('#nome', 'Office Party');
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+    await page.click('.chip[data-tipo="minimo"]');
+    await page.fill('#valor', '20');
+    await page.click('#sortear');
+    await page.locator('#pronto').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#p-msg').textContent(), /“Office Party” is done and 3 people got an email/);
+    assert.match(await page.locator('.pronto-title').textContent(), /done, names drawn\./);
+    assert.equal(srv.transporte.enviados.length, 3);
+    for (const m of srv.transporte.enviados) {
+      assert.match(m.subject, /office party: your secret santa match is here/);
+      assert.match(m.text, /the gift: at least \$20\.00/);
+    }
+    // trocar o idioma na tela final também traduz a mensagem
+    await page.click('[data-lang="pt"]');
+    assert.match(await page.locator('#p-msg').textContent(), /3 pessoas receberam/);
+    await page.close();
+  });
+
+  test('erro do servidor vem no idioma escolhido', async () => {
+    const page = await abrir('en-US');
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+    await page.selectOption('#regra-a', { label: 'Ana' });
+    await page.selectOption('#regra-b', { label: 'Bia' });
+    await page.click('#add-regra');
+    await page.click('#sortear');
+    await page.locator('#erros li').waitFor();
+    assert.match(await page.locator('#erros').textContent(), /no way to match everyone/);
     await page.close();
   });
 });

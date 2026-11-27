@@ -1,9 +1,18 @@
 import {
   MINIMO, linhaVazia, errosPessoas, pessoasValidas, erroRegra, erroValor, erroData, errosGerais,
 } from './regras.js';
+import { t as traduzir, idiomaInicial, IDIOMAS, LOCALE, MOEDA } from './i18n.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const DRAFT_KEY = 'mimo:rascunho';
+const IDIOMA_KEY = 'mimo:idioma';
+
+// ---------- idioma ----------
+function lerIdiomaSalvo() {
+  try { return localStorage.getItem(IDIOMA_KEY); } catch { return null; }
+}
+let idioma = idiomaInicial(lerIdiomaSalvo(), navigator.languages || [navigator.language]);
+const t = (chave, vars) => traduzir(idioma, chave, vars);
 
 let uid = 0;
 const novaPessoa = (nome = '', email = '') => ({ id: ++uid, nome, email });
@@ -75,8 +84,11 @@ function renderPessoas(focarUltima = false) {
     const e = $('[data-k="email"]', li);
     n.value = p.nome;
     e.value = p.email;
-    n.setAttribute('aria-label', `nome da pessoa ${i + 1}`);
-    e.setAttribute('aria-label', `email da pessoa ${i + 1}`);
+    n.placeholder = t('galera.nome');
+    e.placeholder = t('galera.email');
+    n.setAttribute('aria-label', t('galera.nomeAria', { n: i + 1 }));
+    e.setAttribute('aria-label', t('galera.emailAria', { n: i + 1 }));
+    $('.rm', li).setAttribute('aria-label', t('galera.remover'));
     const mn = $('[data-msg="nome"]', li);
     const me = $('[data-msg="email"]', li);
     mn.id = `msg-nome-${p.id}`;
@@ -91,7 +103,7 @@ function renderPessoas(focarUltima = false) {
 }
 
 function renderErrosPessoas() {
-  const erros = errosPessoas(state.pessoas);
+  const erros = errosPessoas(state.pessoas, idioma);
   for (const li of el.pessoas.children) {
     const id = Number(li.dataset.id);
     const r = erros.get(id) || {};
@@ -117,7 +129,7 @@ function renderSelects() {
     .filter((p) => p.nome.trim())
     .map((p) => `<option value="${p.id}">${esc(p.nome.trim())}</option>`)
     .join('');
-  const vazio = '<option value="">escolhe alguém</option>';
+  const vazio = `<option value="">${esc(t('regras.escolhe'))}</option>`;
   const [va, vb] = [el.regraA.value, el.regraB.value];
   el.regraA.innerHTML = vazio + opts;
   el.regraB.innerHTML = vazio + opts;
@@ -129,29 +141,28 @@ function renderRegras() {
   // remove regras com pessoas que saíram ou ficaram sem nome
   state.regras = state.regras.filter((r) => nomeDe(r.a) && nomeDe(r.b));
   el.regras.innerHTML = state.regras
-    .map((r, i) => `<li class="regra"><b>${esc(nomeDe(r.a))}</b> não tira <b>${esc(nomeDe(r.b))}</b> (e vice-versa)
-      <button type="button" class="rm" data-regra="${i}" aria-label="remover regra">✕</button></li>`)
+    .map((r, i) => `<li class="regra">${t('regras.item', { a: esc(nomeDe(r.a)), b: esc(nomeDe(r.b)) })}
+      <button type="button" class="rm" data-regra="${i}" aria-label="${esc(t('regras.remover'))}">✕</button></li>`)
     .join('');
 }
 
 let ultimoN = -1;
 function renderResumo() {
   const n = pessoasValidas(state.pessoas).length;
-  el.rTitulo.textContent = state.nome.trim() || 'seu amigo secreto';
+  el.rTitulo.textContent = state.nome.trim() || t('resumo.tituloPadrao');
   el.rN.textContent = n;
   if (n !== ultimoN && ultimoN !== -1) { el.rN.classList.remove('bump'); void el.rN.offsetWidth; el.rN.classList.add('bump'); }
   ultimoN = n;
   [...el.meter.children].forEach((i, k) => i.classList.toggle('on', k < n));
-  el.contador.textContent = `${n} ${n === 1 ? 'pessoa' : 'pessoas'}${n < MINIMO ? ` · faltam ${MINIMO - n}` : ' ✓'}`;
+  el.contador.textContent = t('galera.contador', { n, falta: MINIMO - n });
   el.contador.classList.toggle('ok', n >= MINIMO);
 
   const linhas = [];
-  if (state.regras.length) linhas.push(['regrinhas', `${state.regras.length}`]);
-  if (state.data && !erroData(state.data)) linhas.push(['quando', formatarData(state.data, state.hora)]);
-  if (state.local.trim()) linhas.push(['onde', state.local.trim()]);
+  if (state.regras.length) linhas.push([t('resumo.regras'), `${state.regras.length}`]);
+  if (state.data && !erroData(state.data)) linhas.push([t('resumo.quando'), formatarData(state.data, state.hora)]);
+  if (state.local.trim()) linhas.push([t('resumo.onde'), state.local.trim()]);
   if (state.valor !== '' && !erroValor(state.valor)) {
-    const pre = { limite: 'até', minimo: 'a partir de', aproximado: '~' }[state.tipo];
-    linhas.push(['o mimo', `${pre} ${brl(state.valor)}`]);
+    linhas.push([t('resumo.mimo'), `${t(`resumo.pre.${state.tipo}`)} ${dinheiro(state.valor)}`]);
   }
   el.rLista.innerHTML = linhas.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   if (tentouSortear) mostrarErros(errosDoFormulario());
@@ -174,22 +185,27 @@ function renderTudo() {
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
-function brl(v) {
-  return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 }).toLowerCase();
+function dinheiro(v) {
+  return Number(v).toLocaleString(LOCALE[idioma], { style: 'currency', currency: MOEDA[idioma], maximumFractionDigits: 2 }).toLowerCase();
 }
 function formatarData(data, hora) {
   const [y, m, d] = data.split('-').map(Number);
   if (!y) return '';
-  const txt = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '');
-  return hora ? `${txt}, ${hora}` : txt;
+  const txt = new Date(y, m - 1, d).toLocaleDateString(LOCALE[idioma], { day: 'numeric', month: 'short' }).replace('.', '').toLowerCase();
+  if (!hora) return txt;
+  if (idioma === 'en') {
+    const [hh, mm] = hora.split(':').map(Number);
+    return `${txt}, ${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}`;
+  }
+  return `${txt}, ${hora}`;
 }
 function mostrarErros(lista) {
   el.erros.innerHTML = lista.map((e) => `<li>${esc(e)}</li>`).join('');
 }
 function errosDoFormulario() {
-  const erros = errosGerais(state.pessoas);
-  if (erroValor(state.valor)) erros.push('o valor do presente está inválido.');
-  if (erroData(state.data, hojeISO())) erros.push('confere a data do evento.');
+  const erros = errosGerais(state.pessoas, idioma);
+  if (erroValor(state.valor)) erros.push(t('erro.valorForm'));
+  if (erroData(state.data, hojeISO())) erros.push(t('erro.dataForm'));
   return erros;
 }
 
@@ -203,8 +219,10 @@ const bind = (input, chave, extra) => input.addEventListener('input', () => {
 bind(el.nome, 'nome');
 bind(el.local, 'local');
 bind(el.hora, 'hora');
-bind(el.data, 'data', () => renderCampoMsg(el.data, el.dataMsg, erroData(state.data, hojeISO())));
-bind(el.valor, 'valor', () => renderCampoMsg(el.valor, el.valorMsg, erroValor(state.valor)));
+const renderMsgData = () => renderCampoMsg(el.data, el.dataMsg, erroData(state.data, hojeISO(), idioma));
+const renderMsgValor = () => renderCampoMsg(el.valor, el.valorMsg, erroValor(state.valor, idioma));
+bind(el.data, 'data', renderMsgData);
+bind(el.valor, 'valor', renderMsgValor);
 
 el.chips.forEach((c) => c.addEventListener('click', () => {
   state.tipo = c.dataset.tipo;
@@ -254,7 +272,7 @@ el.addPessoa.addEventListener('click', () => {
 el.addRegra.addEventListener('click', () => {
   const a = Number(el.regraA.value);
   const b = Number(el.regraB.value);
-  const erro = erroRegra(a, b, state.regras);
+  const erro = erroRegra(a, b, state.regras, idioma);
   el.regraMsg.textContent = erro;
   if (erro) return;
   state.regras.push({ a, b });
@@ -273,8 +291,8 @@ el.form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   tentouSortear = true;
   renderErrosPessoas();
-  renderCampoMsg(el.valor, el.valorMsg, erroValor(state.valor));
-  renderCampoMsg(el.data, el.dataMsg, erroData(state.data, hojeISO()));
+  renderMsgValor();
+  renderMsgData();
   const erros = errosDoFormulario();
   mostrarErros(erros);
   if (erros.length) {
@@ -291,22 +309,23 @@ el.form.addEventListener('submit', async (ev) => {
     local: state.local.trim(),
     data: state.data ? (state.hora ? `${state.data}T${state.hora}` : state.data) : '',
     valor: state.valor !== '' ? { tipo: state.tipo, quantia: Number(state.valor) } : null,
+    idioma,
   };
 
   el.sortear.classList.add('loading');
-  el.sortear.textContent = 'sorteando';
+  el.sortear.textContent = t('resumo.sorteando');
   try {
     const res = await fetch('/api/sorteio', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
     });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok || !json.ok) return mostrarErros(json.erros || ['algo deu errado. tenta de novo?']);
+    if (!res.ok || !json.ok) return mostrarErros(json.erros || [t('erro.servidor')]);
     mostrarPronto(json, payload);
   } catch {
-    mostrarErros(['sem conexão com o servidor. tenta de novo?']);
+    mostrarErros([t('erro.conexao')]);
   } finally {
     el.sortear.classList.remove('loading');
-    el.sortear.textContent = 'realizar sorteio';
+    el.sortear.textContent = t('resumo.sortear');
   }
 });
 
@@ -317,19 +336,27 @@ function alternarTelas(pronto) {
   el.pronto.hidden = !pronto;
 }
 
+let ultimoResultado = null;
+function renderPronto() {
+  if (!ultimoResultado) return;
+  const { json, payload } = ultimoResultado;
+  const titulo = payload.nome ? `“${payload.nome}”` : t('pronto.tituloPadrao');
+  el.pMsg.textContent = t('pronto.msg', { titulo, n: json.enviados });
+  el.pFalhas.innerHTML = (json.falhas || []).length
+    ? `<li>${esc(t('pronto.falhas', { lista: json.falhas.join(', ') }))}</li>`
+    : '';
+}
 function mostrarPronto(json, payload) {
   limparRascunho();
   alternarTelas(true);
-  const titulo = payload.nome ? `“${payload.nome}”` : 'o sorteio';
-  el.pMsg.textContent = `${titulo} rolou e ${json.enviados} ${json.enviados === 1 ? 'pessoa recebeu' : 'pessoas receberam'} o email com quem tirou. agora é só esperar o dia da troca.`;
-  el.pFalhas.innerHTML = (json.falhas || []).length
-    ? `<li>não conseguimos enviar para: ${esc(json.falhas.join(', '))}. confere esses emails.</li>`
-    : '';
+  ultimoResultado = { json, payload };
+  renderPronto();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 el.novo.addEventListener('click', () => {
   Object.assign(state, estadoInicial());
+  ultimoResultado = null;
   tocados.clear();
   tentouSortear = false;
   mostrarErros([]);
@@ -351,7 +378,45 @@ if (reduz || !('IntersectionObserver' in window)) {
   reveals.forEach((r) => io.observe(r));
 }
 
+// ---------- troca de idioma ----------
+function aplicarIdioma() {
+  const html = document.documentElement;
+  html.lang = idioma === 'pt' ? 'pt-BR' : 'en';
+  document.title = t('meta.title');
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'));
+  document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((n) => { n.innerHTML = t(n.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-attr]').forEach((n) => {
+    for (const par of n.dataset.i18nAttr.split(';')) {
+      const [attr, chave] = par.split(':');
+      n.setAttribute(attr, t(chave));
+    }
+  });
+  document.querySelectorAll('.lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === idioma)));
+  if (!el.sortear.classList.contains('loading')) el.sortear.textContent = t('resumo.sortear');
+
+  // partes geradas pelo js
+  renderPessoas();
+  renderSelects();
+  renderRegras();
+  renderResumo();
+  if (state.data) renderMsgData();
+  if (state.valor !== '') renderMsgValor();
+  if (el.regraMsg.textContent) el.regraMsg.textContent = '';
+  if (!tentouSortear) mostrarErros([]);
+  renderPronto();
+  html.classList.add('i18n-ok');
+}
+
+document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => {
+  if (!IDIOMAS.includes(b.dataset.lang) || b.dataset.lang === idioma) return;
+  idioma = b.dataset.lang;
+  try { localStorage.setItem(IDIOMA_KEY, idioma); } catch { /* ignora */ }
+  aplicarIdioma();
+}));
+
 el.data.min = hojeISO();
 carregarRascunho();
 renderTudo();
+aplicarIdioma();
 

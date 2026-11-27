@@ -186,3 +186,67 @@ describe('arquivos do site', () => {
     });
   }
 });
+
+describe('api em inglês', () => {
+  let srv;
+  before(async () => { srv = await subirApp(); });
+  after(() => srv.fechar());
+
+  test('emails saem em inglês quando o sorteio é em inglês', async () => {
+    srv.transporte.enviados.length = 0;
+    const res = await srv.post({ idioma: 'en', nome: 'Office Party', participantes: pessoas(3), valor: { tipo: 'limite', quantia: 25 } });
+    assert.equal(res.status, 200);
+    for (const m of srv.transporte.enviados) {
+      assert.match(m.subject, /office party: your secret santa match is here/);
+      assert.match(m.text, /you got: pessoa\d/);
+      assert.match(m.text, /the gift: up to \$25\.00/);
+    }
+  });
+
+  test('erros de validação em inglês', async () => {
+    const res = await srv.post({ idioma: 'en', participantes: pessoas(2) });
+    assert.deepEqual((await res.json()).erros, ['you need at least 3 people for the draw.']);
+  });
+
+  test('sorteio impossível em inglês', async () => {
+    const res = await srv.post({ idioma: 'en', participantes: pessoas(3), restricoes: [[0, 1]] });
+    assert.equal(res.status, 422);
+    assert.match((await res.json()).erros[0], /no way to match everyone/);
+  });
+
+  test('json malformado usa o idioma do navegador', async () => {
+    const en = await srv.post('{', { 'Content-Type': 'application/json', 'Accept-Language': 'en-US,en;q=0.9' });
+    assert.deepEqual((await en.json()).erros, ['invalid request.']);
+    const pt = await srv.post('{', { 'Content-Type': 'application/json', 'Accept-Language': 'pt-BR,pt;q=0.9' });
+    assert.deepEqual((await pt.json()).erros, ['pedido inválido.']);
+  });
+
+  test('sem email configurado, em inglês', async () => {
+    const s2 = await subirApp({ transporte: null });
+    try {
+      const res = await s2.post({ idioma: 'en', participantes: pessoas(3) });
+      assert.match((await res.json()).erros[0], /isn’t set up/);
+    } finally { await s2.fechar(); }
+  });
+
+  test('falha total, em inglês', async () => {
+    const s2 = await subirApp({ falharPara: '*' });
+    try {
+      const res = await s2.post({ idioma: 'en', participantes: pessoas(3) });
+      assert.equal(res.status, 502);
+      assert.match((await res.json()).erros[0], /couldn’t send the emails/);
+    } finally { await s2.fechar(); }
+  });
+});
+
+describe('idiomaDoCabecalho', async () => {
+  const { idiomaDoCabecalho } = await import('../lib/app.js');
+  const req = (v) => ({ headers: v === undefined ? {} : { 'accept-language': v } });
+  test('casos', () => {
+    assert.equal(idiomaDoCabecalho(req(undefined)), 'pt');
+    assert.equal(idiomaDoCabecalho(req('*')), 'pt');
+    assert.equal(idiomaDoCabecalho(req('pt-BR,pt;q=0.9,en;q=0.8')), 'pt');
+    assert.equal(idiomaDoCabecalho(req('en-US,en;q=0.9')), 'en');
+    assert.equal(idiomaDoCabecalho(req('es-ES')), 'en');
+  });
+});

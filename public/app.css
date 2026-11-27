@@ -47,6 +47,16 @@ input::placeholder { text-transform: lowercase; }
 .logo:hover .logo-icone { transform: rotate(-6deg); transition: transform var(--dur-base) var(--ease-spring); }
 .logo--sm { font-size: 20px; }
 .nav-tags { display: flex; align-items: center; gap: var(--space-2); }
+.lang { display: inline-flex; padding: 2px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface); }
+.lang-btn {
+  font: var(--text-mono-data); font-size: 12px; line-height: 1; text-transform: lowercase;
+  padding: 7px 10px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard);
+}
+.lang-btn:hover { color: var(--ink); }
+.lang-btn[aria-pressed="true"] { background: var(--surface-inverse); color: var(--on-inverse); }
+/* evita mostrar o português por um instante pra quem abre em inglês */
+html[lang="en"]:not(.i18n-ok) [data-i18n], html[lang="en"]:not(.i18n-ok) [data-i18n-html] { visibility: hidden; }
 .gh {
   display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none;
   border-radius: var(--radius-pill); background: var(--surface-inverse); color: var(--on-inverse);
@@ -263,11 +273,16 @@ input[type="date"], input[type="time"] { color-scheme: light dark; }
   .layout { grid-template-columns: 1fr; }
   .resumo-wrap { position: static; }
 }
+@media (max-width: 400px) {
+  .nav-tags .tag { display: none; }
+}
 @media (max-width: 720px) {
   .hero { grid-template-columns: 1fr; }
   .hero-art { max-width: 320px; aspect-ratio: 4 / 3; order: -1; }
   .steps { grid-template-columns: 1fr; margin-bottom: var(--space-6); }
   .tag--hide-sm { display: none; }
+  .nav { padding-left: 16px; padding-right: 16px; }
+  .logo { font-size: 26px; }
   .pessoa { grid-template-columns: 1fr 40px; row-gap: var(--space-2); grid-template-areas: "nome rm" "email rm"; padding: var(--space-2) 0; border-top: 1px solid var(--line); }
   .pessoa:first-child { border-top: 0; }
   .pessoa-n { display: none; }

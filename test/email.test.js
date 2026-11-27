@@ -112,3 +112,42 @@ describe('criarTransporte', () => {
     assert.equal(t.options.auth.user, 'mimo@x.com');
   });
 });
+
+describe('montarEmail em inglês', () => {
+  const en = { ...base, idioma: 'en' };
+
+  test('assunto, saudação e segredo em inglês', () => {
+    const { subject, text, html } = montarEmail(en);
+    assert.match(subject, /natal da firma: your secret santa match is here/);
+    assert.match(text, /hi, ana! the names are drawn and you got: bruno/);
+    assert.match(text, /keep it a secret, ok\?/);
+    assert.match(html, /<html lang="en">/);
+    assert.ok(!/você|sorteio rolou|guarda segredo/.test(html));
+  });
+
+  test('sem nome do sorteio usa "secret santa"', () => {
+    assert.match(montarEmail({ ...en, nomeSorteio: '' }).subject, /secret santa: your secret santa match is here/);
+  });
+
+  test('data em inglês com hora de 12h', () => {
+    assert.match(montarEmail({ ...en, data: '2026-12-24T19:30' }).text, /when: thursday, december 24, at 7:30 pm/);
+    assert.match(montarEmail({ ...en, data: '2026-12-24T09:05' }).text, /at 9:05 am/);
+    assert.match(montarEmail({ ...en, data: '2026-12-24T00:15' }).text, /at 12:15 am/);
+    assert.match(montarEmail({ ...en, data: '2026-12-24T12:00' }).text, /at 12:00 pm/);
+  });
+
+  test('valor em dólar', () => {
+    const t = (tipo) => montarEmail({ ...en, valor: { tipo, quantia: 50 } }).text;
+    assert.match(t('limite'), /the gift: up to \$50\.00/);
+    assert.match(t('minimo'), /the gift: at least \$50\.00/);
+    assert.match(t('aproximado'), /the gift: around \$50\.00/);
+  });
+
+  test('rodapé em inglês', () => {
+    assert.match(montarEmail(en).html, /nobody \(not even the organizer\) saw the results/);
+  });
+
+  test('idioma desconhecido cai pro português', () => {
+    assert.match(montarEmail({ ...base, idioma: 'de' }).text, /você tirou: bruno/);
+  });
+});
