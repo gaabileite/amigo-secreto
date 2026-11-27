@@ -67,9 +67,14 @@ input::placeholder { text-transform: lowercase; }
 .autora:hover { transform: translateY(-1px); opacity: .88; }
 .autora-seta { transition: transform var(--dur-fast) var(--ease-standard); }
 .autora:hover .autora-seta { transform: translate(2px, -2px); }
-/* selos (sem cadastro, grátis, secreto de verdade): texto solto com ✓, sem caixinha */
+.tag {
+  font: var(--text-caption); padding: 6px 12px; border-radius: var(--radius-pill); white-space: nowrap;
+  border: 1px solid var(--line-strong); color: var(--ink); background: var(--surface);
+}
+/* selos (sem cadastro, grátis, secreto de verdade): no desktop são as caixinhas do topo;
+   no celular viram texto solto com ✓ embaixo do botão principal */
 .hero-acao { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
-.selos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.selos { list-style: none; margin: 0; padding: 0; display: none; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .selos li { display: inline-flex; align-items: center; gap: 6px; font: var(--text-body); font-size: 14px; color: var(--ink-muted); white-space: nowrap; }
 .selos li::before { content: "✓"; color: var(--accent-text); font-weight: 600; }
 
@@ -305,6 +310,8 @@ input[type="date"], input[type="time"] { color-scheme: light dark; }
   .nav-tags { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 720px) {
+  .nav-tags .tag { display: none; }
+  .selos { display: flex; }
   .hero { grid-template-columns: 1fr; }
   .hero-art { max-width: 320px; aspect-ratio: 4 / 3; order: -1; }
   .steps { grid-template-columns: 1fr; margin-bottom: var(--space-6); }

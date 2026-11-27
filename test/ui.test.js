@@ -147,11 +147,12 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.close();
   });
 
-  test('no celular, nada do topo sai da tela e os selos aparecem', async () => {
+  test('celular: sem caixinhas no topo, selos com ✓ no destaque e nada sai da tela', async () => {
     for (const [largura, caminho] of [[320, '/pt-br'], [375, '/en-us'], [402, '/en-us'], [430, '/pt-br'], [700, '/en-us']]) {
       const page = await browser.newPage({ viewport: { width: largura, height: 800 }, reducedMotion: 'reduce' });
       await page.goto(srv.url + caminho);
       assert.ok(await page.locator('.selos').isVisible(), `${largura}px: selos sumiram`);
+      for (const tag of await page.locator('.nav-tags .tag').all()) assert.ok(!(await tag.isVisible()), `${largura}px: caixinha no topo`);
       assert.ok(await page.locator('a.autora').isVisible(), `${largura}px`);
       const sobra = await page.evaluate(() => {
         const b = document.querySelector('a.autora').getBoundingClientRect();
@@ -163,16 +164,18 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     }
   });
 
-  test('topo sem caixinhas; os selos ficam no destaque principal, sem quebrar', async () => {
+  test('desktop: caixinhas no topo, numa linha só, e sem selos repetidos no destaque', async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     await page.goto(srv.url + '/en-us');
-    assert.equal(await page.locator('.nav .tag').count(), 0);
-    assert.equal(await page.locator('.hero .selos li').count(), 3);
-    assert.match(await page.locator('.selos').textContent(), /no sign-up[\s\S]*free[\s\S]*actually secret/);
-    for (const li of await page.locator('.selos li').all()) {
-      const h = (await li.boundingBox()).height;
-      assert.ok(h < 30, `selo quebrou linha (altura ${h})`);
+    const tags = await page.locator('.nav-tags .tag').all();
+    assert.equal(tags.length, 3);
+    for (const tag of tags) {
+      assert.ok(await tag.isVisible());
+      const h = (await tag.boundingBox()).height;
+      assert.ok(h < 34, `caixinha quebrou linha (altura ${h})`);
     }
+    assert.match(await page.locator('.nav-tags').textContent(), /no sign-up[\s\S]*free[\s\S]*actually secret/);
+    assert.ok(!(await page.locator('.selos').isVisible()), 'selos repetidos no desktop');
     await page.close();
   });
 
