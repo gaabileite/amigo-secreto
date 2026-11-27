@@ -38,8 +38,13 @@ input::placeholder { text-transform: lowercase; }
   background: color-mix(in srgb, var(--canvas) 82%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
-.logo { font: 600 28px/1 var(--font-sans); letter-spacing: -0.06em; color: var(--ink); text-decoration: none; }
-.logo span { color: var(--accent); }
+/* logo: presente + "mimo." */
+:root { --logo-caixa: #e9400f; --logo-fita: #0a0a0a; --logo-laco: var(--ink); }
+.logo { display: inline-flex; align-items: center; gap: .1em; font: 600 30px/1 "Outfit", var(--font-sans); letter-spacing: -0.035em; color: var(--ink); text-decoration: none; }
+.logo-icone { width: 1.2em; height: 1.3em; flex: none; overflow: visible; }
+.logo-txt { transform: translateY(.04em); }
+.logo-ponto { color: var(--logo-caixa); }
+.logo:hover .logo-icone { transform: rotate(-6deg); transition: transform var(--dur-base) var(--ease-spring); }
 .logo--sm { font-size: 20px; }
 .nav-tags { display: flex; align-items: center; gap: var(--space-2); }
 .gh {

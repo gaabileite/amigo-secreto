@@ -1,6 +1,6 @@
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarEmail, criarTransporte } from '../lib/email.js';
+import { montarEmail, criarTransporte, LOGO_CID } from '../lib/email.js';
 
 const base = {
   nomeSorteio: 'Natal da Firma',
@@ -63,7 +63,17 @@ describe('montarEmail', () => {
   test('html é um documento completo com a marca', () => {
     const { html } = montarEmail(base);
     assert.match(html, /^<!doctype html>/);
-    assert.match(html, /mimo<span style="color:#e2340d;">\.<\/span>/);
+    assert.ok(html.includes(`src="cid:${LOGO_CID}"`));
+    assert.match(html, /alt="mimo\."/);
+  });
+
+  test('anexa a logo em png referenciada no html', () => {
+    const { attachments } = montarEmail(base);
+    assert.equal(attachments.length, 1);
+    assert.equal(attachments[0].cid, LOGO_CID);
+    assert.equal(attachments[0].contentType, 'image/png');
+    // assinatura de arquivo png
+    assert.deepEqual([...attachments[0].content.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
   });
 });
 

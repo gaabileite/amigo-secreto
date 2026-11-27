@@ -6,16 +6,36 @@
   <title>mimo. — amigo secreto sem cadastro</title>
   <meta name="description" content="sorteio de amigo secreto em 1 minuto. sem conta, direto no email de cada um.">
   <meta name="theme-color" content="#efefed">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23040404'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2' fill='%23e2340d'/%3E%3C/svg%3E">
+  <link rel="icon" href="img/logo-icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta property="og:title" content="mimo. — amigo secreto sem cadastro">
+  <meta property="og:description" content="sorteio de amigo secreto em 1 minuto. sem conta, direto no email de cada um.">
+  <meta property="og:image" content="img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&family=Outfit:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="presente" viewBox="222 318 330 360">
+      <rect x="228" y="463" width="256" height="208" rx="40" fill="var(--logo-caixa)"/>
+      <path d="M228 560.5h256M356 463v208" stroke="var(--logo-fita)" stroke-width="26"/>
+      <g fill="none" stroke="var(--logo-laco)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M356 461c-12-40-30-74-58-76-28-2-40 32-18 52 18 15 50 21 76 24"/>
+        <path d="M356 461c12-40 30-74 58-76 28-2 40 32 18 52-18 15-50 21-76 24"/>
+      </g>
+      <g stroke-width="13" stroke-linecap="round">
+        <path d="M466 372l19-41" stroke="#f6a46c"/>
+        <path d="M494 398l44-30" stroke="#ef6a4a"/>
+        <path d="M503 432l40 7" stroke="#f6a46c"/>
+      </g>
+    </symbol>
+  </svg>
   <header class="nav">
-    <a class="logo" href="/" aria-label="mimo. início">mimo<span>.</span></a>
+    <a class="logo" href="/" aria-label="mimo. início"><svg class="logo-icone" aria-hidden="true"><use href="#presente"/></svg><span class="logo-txt">mimo<span class="logo-ponto">.</span></span></a>
     <div class="nav-tags">
       <span class="tag">sem cadastro</span>
       <span class="tag tag--hide-sm">grátis</span>
@@ -132,7 +152,7 @@
   </main>
 
   <footer class="foot">
-    <span class="logo logo--sm">mimo<span>.</span></span>
+    <span class="logo logo--sm" aria-label="mimo."><svg class="logo-icone" aria-hidden="true"><use href="#presente"/></svg><span class="logo-txt">mimo<span class="logo-ponto">.</span></span></span>
     <span>feito pra quem ama dar presente (e receber também).</span>
   </footer>
 

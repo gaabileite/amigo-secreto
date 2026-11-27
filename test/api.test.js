@@ -65,6 +65,7 @@ describe('POST /api/sorteio', () => {
     assert.match(m.text, /quando: domingo, 20 de dezembro, às 18:00/);
     assert.match(m.text, /o mimo: a partir de R\$\s?40,00/);
     assert.match(m.from, /mimo\./);
+    assert.equal(m.attachments[0].cid, 'logo@mimo');
   });
 
   test('400 com menos de 3 pessoas', async () => {
@@ -171,7 +172,14 @@ describe('arquivos do site', () => {
     assert.match(html, /href="https:\/\/github\.com\/gaabileite\/amigo-secreto"/);
   });
 
-  for (const arq of ['app.js', 'app.css', 'regras.js', 'tokens.css']) {
+  test('página usa a logo nova', async () => {
+    const html = await (await fetch(srv.url)).text();
+    assert.match(html, /<symbol id="presente"/);
+    assert.match(html, /<use href="#presente"\/>/);
+    assert.match(html, /rel="icon" href="img\/logo-icone\.svg"/);
+  });
+
+  for (const arq of ['app.js', 'app.css', 'regras.js', 'tokens.css', 'img/logo-icone.svg', 'img/og.png', 'img/apple-touch-icon.png']) {
     test(`serve ${arq}`, async () => {
       const res = await fetch(`${srv.url}/${arq}`);
       assert.equal(res.status, 200);
