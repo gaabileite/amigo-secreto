@@ -1,7 +1,7 @@
 {
-  "name": "mimo",
+  "name": "mimmo",
   "version": "1.0.0",
-  "description": "mimo. — sorteio de amigo secreto sem conta, direto no email",
+  "description": "mimmo. — sorteio de amigo secreto sem conta, direto no email",
   "private": true,
   "type": "module",
   "main": "server.js",

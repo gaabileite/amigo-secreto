@@ -13,5 +13,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     /* sem .env: usa as variáveis do ambiente */
   }
   const port = Number(process.env.PORT) || 3000;
-  app.listen(port, () => console.log(`mimo. rodando em http://localhost:${port}`));
+  app.listen(port, () => console.log(`mimmo. rodando em http://localhost:${port}`));
 }

@@ -231,7 +231,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
   test('o inglês aparece só pelo botão, e por completo', async () => {
     const page = await abrirEmIngles();
     assert.equal(await page.getAttribute('html', 'lang'), 'en');
-    assert.equal(await page.title(), 'mimo. — secret santa, no sign-up');
+    assert.equal(await page.title(), 'mimmo. — secret santa, no sign-up');
     assert.equal(await page.locator('#sortear').textContent(), 'draw names');
     assert.equal(await page.locator('[data-lang="en"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await nome(page, 0).getAttribute('placeholder'), 'name');

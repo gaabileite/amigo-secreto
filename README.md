@@ -1,4 +1,4 @@
-# mimo.
+# mimmo.
 
 sorteio de amigo secreto sem cadastro. adiciona nome e email da galera, a gente sorteia e cada pessoa recebe no email quem tirou. ninguém vê o resultado, nem quem organizou.
 

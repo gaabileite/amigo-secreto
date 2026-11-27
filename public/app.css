@@ -1,4 +1,4 @@
-/* mimo. — construído sobre os tokens do design system (tokens.css) */
+/* mimmo. — construído sobre os tokens do design system (tokens.css) */
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -38,7 +38,7 @@ input::placeholder { text-transform: lowercase; }
   background: color-mix(in srgb, var(--canvas) 82%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
-/* logo: presente + "mimo." */
+/* logo: presente + "mimmo." */
 :root { --logo-caixa: #e9400f; --logo-fita: #0a0a0a; --logo-laco: var(--ink); }
 .logo { display: inline-flex; align-items: center; gap: .1em; font: 600 30px/1 "Outfit", var(--font-sans); letter-spacing: -0.035em; color: var(--ink); text-decoration: none; }
 .logo-icone { width: 1.2em; height: 1.3em; flex: none; overflow: visible; }

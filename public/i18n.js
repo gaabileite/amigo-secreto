@@ -6,9 +6,9 @@ export const PADRAO = 'pt';
 
 export const TEXTOS = {
   pt: {
-    'meta.title': 'mimo. — amigo secreto sem cadastro',
+    'meta.title': 'mimmo. — amigo secreto sem cadastro',
     'meta.description': 'sorteio de amigo secreto em 1 minuto. sem conta, direto no email de cada um.',
-    'nav.home': 'mimo. início',
+    'nav.home': 'mimmo. início',
     'nav.tag1': 'sem cadastro',
     'nav.tag2': 'grátis',
     'nav.tag3': 'secreto de verdade',
@@ -109,9 +109,9 @@ export const TEXTOS = {
   },
 
   en: {
-    'meta.title': 'mimo. — secret santa, no sign-up',
+    'meta.title': 'mimmo. — secret santa, no sign-up',
     'meta.description': 'draw names for your secret santa in 1 minute. no account, straight to everyone’s inbox.',
-    'nav.home': 'mimo. home',
+    'nav.home': 'mimmo. home',
     'nav.tag1': 'no sign-up',
     'nav.tag2': 'free',
     'nav.tag3': 'actually secret',

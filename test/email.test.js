@@ -64,7 +64,14 @@ describe('montarEmail', () => {
     const { html } = montarEmail(base);
     assert.match(html, /^<!doctype html>/);
     assert.ok(html.includes(`src="cid:${LOGO_CID}"`));
-    assert.match(html, /alt="mimo\."/);
+    assert.match(html, /alt="mimmo\."/);
+  });
+
+  test('rodapé e assinatura com a marca mimmo.', () => {
+    const { html, text } = montarEmail(base);
+    assert.match(html, /enviado por mimmo\./);
+    assert.match(text, /— mimmo\.$/);
+    assert.match(montarEmail({ ...base, idioma: 'en' }).html, /sent by mimmo\./);
   });
 
   test('anexa a logo em png referenciada no html', () => {

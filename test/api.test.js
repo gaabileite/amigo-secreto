@@ -64,7 +64,7 @@ describe('POST /api/sorteio', () => {
     assert.match(m.text, /onde: Bar do Zé/);
     assert.match(m.text, /quando: domingo, 20 de dezembro, às 18:00/);
     assert.match(m.text, /o mimo: a partir de R\$\s?40,00/);
-    assert.match(m.from, /mimo\./);
+    assert.match(m.from, /mimmo\./);
     assert.equal(m.attachments[0].cid, 'logo@mimo');
   });
 
@@ -167,9 +167,15 @@ describe('arquivos do site', () => {
     const res = await fetch(srv.url);
     const html = await res.text();
     assert.equal(res.status, 200);
-    assert.match(html, /<title>mimo\./);
+    assert.match(html, /<title>mimmo\./);
     assert.ok(!html.includes('versão 2026'));
     assert.match(html, /href="https:\/\/github\.com\/gaabileite\/amigo-secreto"/);
+  });
+
+  test('a marca é mimmo. (e não sobrou a antiga)', async () => {
+    const html = await (await fetch(srv.url)).text();
+    assert.match(html, /<span class="logo-txt">mimmo</);
+    assert.ok(!/\bmimo\.(?![a-z])/.test(html.replace(/mimo\.sorteio@gmail\.com/g, '')), 'sobrou "mimo." na página');
   });
 
   test('página usa a logo nova', async () => {
