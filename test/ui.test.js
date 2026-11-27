@@ -51,7 +51,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
     const btn = page.locator('a.autora');
     assert.ok(await btn.isVisible());
-    assert.equal(await btn.getAttribute('href'), 'https://gabileite.dev');
+    assert.equal(await btn.getAttribute('href'), 'https://gabileite.dev/pt-br');
     assert.equal(await btn.getAttribute('target'), '_blank');
     assert.match(await btn.textContent(), /gabileite\.dev/);
     assert.deepEqual(page.errosJs, []);
@@ -368,6 +368,34 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
       assert.match(m.text, /the gift: at least \$20\.00/);
     }
     await page.close();
+  });
+
+  test('o email segue o idioma da página: /pt-br manda em português, /en-us em inglês', async () => {
+    for (const [caminho, assunto, tirou] of [
+      ['/pt-br', /resultado do amigo secreto|seu amigo secreto chegou/, /você tirou: /],
+      ['/en-us', /secret santa/, /you got: /],
+    ]) {
+      srv.transporte.enviados.length = 0;
+      const page = await abrir('pt-BR', caminho);
+      await page.fill('#nome', 'Natal');
+      await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+      await page.click('#sortear');
+      await page.locator('#pronto').waitFor({ state: 'visible' });
+      assert.equal(srv.transporte.enviados.length, 3, caminho);
+      for (const m of srv.transporte.enviados) {
+        assert.match(m.subject, assunto, caminho);
+        assert.match(m.text, tirou, caminho);
+      }
+      await page.close();
+    }
+  });
+
+  test('botão do gabileite.dev muda junto com o idioma', async () => {
+    const pt = await abrir('pt-BR', '/pt-br');
+    assert.equal(await pt.locator('a.autora').getAttribute('href'), 'https://gabileite.dev/pt-br');
+    await Promise.all([pt.waitForURL('**/en-us'), pt.click('.lang-btn[href="/en-us"]')]);
+    assert.equal(await pt.locator('a.autora').getAttribute('href'), 'https://gabileite.dev/en-us');
+    await pt.close();
   });
 
   test('erro do servidor vem em inglês na página em inglês', async () => {

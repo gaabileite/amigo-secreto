@@ -97,6 +97,11 @@ describe('geração das páginas', () => {
     assert.match(ler('public/en-us.html'), /let’s go ↓/);
   });
 
+  test('botão do gabileite.dev leva pra versão no mesmo idioma', () => {
+    assert.match(ler('public/pt-br.html'), /<a class="autora" href="https:\/\/gabileite\.dev\/pt-br"/);
+    assert.match(ler('public/en-us.html'), /<a class="autora" href="https:\/\/gabileite\.dev\/en-us"/);
+  });
+
   test('botão de idioma: links, com a página atual marcada', () => {
     const pt = ler('public/pt-br.html');
     const en = ler('public/en-us.html');

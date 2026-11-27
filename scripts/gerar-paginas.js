@@ -17,6 +17,7 @@ export const PAGINAS = {
     lang: 'pt-BR',
     ogLocale: 'pt_BR',
     ogImage: '/img/og.png',
+    autoraUrl: 'https://gabileite.dev/pt-br',
   },
   en: {
     arquivo: 'public/en-us.html',
@@ -24,6 +25,7 @@ export const PAGINAS = {
     lang: 'en-US',
     ogLocale: 'en_US',
     ogImage: '/img/og-en.png',
+    autoraUrl: 'https://gabileite.dev/en-us',
   },
 };
 
@@ -41,6 +43,7 @@ function variaveisDaPagina(idioma) {
     'pagina.caminho': p.caminho,
     'pagina.ogLocale': p.ogLocale,
     'pagina.ogImage': p.ogImage,
+    'pagina.autoraUrl': p.autoraUrl,
     'pagina.contadorInicial': t(idioma, 'galera.contador', { n: 0, falta: 3 }),
     // marcação crua: só o idioma atual ganha aria-current
     'pagina.atualPt': idioma === 'pt' ? ' aria-current="page"' : '',

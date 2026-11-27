@@ -169,7 +169,7 @@ describe('arquivos do site', () => {
     assert.equal(res.status, 200);
     assert.match(html, /<title>mimmo\./);
     assert.ok(!html.includes('versão 2026'));
-    assert.match(html, /<a class="autora" href="https:\/\/gabileite\.dev"/);
+    assert.match(html, /<a class="autora" href="https:\/\/gabileite\.dev\/pt-br"/);
     assert.ok(!/github\.com/.test(html), 'ainda tem link do github');
   });
 
