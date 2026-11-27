@@ -45,8 +45,8 @@ describe('geração das páginas', () => {
   test('textos vêm prontos no html, no idioma da página', () => {
     const pt = ler('public/pt-br.html');
     const en = ler('public/en-us.html');
-    assert.match(pt, /<title>mimmo\. — amigo secreto sem cadastro<\/title>/);
-    assert.match(en, /<title>mimmo\. — secret santa, no sign-up<\/title>/);
+    assert.match(pt, /<title>mimmo\. - amigo secreto<\/title>/);
+    assert.match(en, /<title>mimmo\. - secret santa<\/title>/);
     assert.match(pt, />realizar sorteio</);
     assert.match(en, />draw names</);
     assert.match(pt, />0 pessoas · faltam 3</);
@@ -65,6 +65,29 @@ describe('geração das páginas', () => {
     assert.ok(conta(en, /secret santa/g) >= 4, 'secret santa aparece pouco na página em inglês');
     assert.match(pt, /<meta name="description" content="[^"]*amigo secreto/);
     assert.match(en, /<meta name="description" content="[^"]*secret santa/);
+  });
+
+  test('nome do sorteio marcado como obrigatório e campo "seu nome" opcional', () => {
+    const pt = ler('public/pt-br.html');
+    const en = ler('public/en-us.html');
+    assert.match(pt, /id="nome"[^>]* required aria-required="true"/);
+    assert.match(pt, />obrigatório</);
+    assert.match(en, />required</);
+    assert.match(pt, /seu nome <em>· opcional<\/em>/);
+    assert.match(en, /your name <em>· optional<\/em>/);
+    assert.match(pt, /<input id="organizador"/);
+  });
+
+  test('tela final tem o aviso de spam', () => {
+    assert.match(ler('public/pt-br.html'), /class="aviso-spam"[\s\S]*olhem o spam![\s\S]*não é spam/);
+    assert.match(ler('public/en-us.html'), /class="aviso-spam"[\s\S]*check spam![\s\S]*not spam/);
+  });
+
+  test('nome da aba sem a parte do cadastro', () => {
+    for (const html of [ler('public/pt-br.html'), ler('public/en-us.html')]) {
+      const titulo = html.match(/<title>([^<]*)<\/title>/)[1];
+      assert.ok(!/cadastro|sign-up/.test(titulo), titulo);
+    }
   });
 
   test('textos com marcação viram html; o resto é escapado', () => {

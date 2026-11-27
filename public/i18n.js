@@ -6,7 +6,7 @@ export const PADRAO = 'pt';
 
 export const TEXTOS = {
   pt: {
-    'meta.title': 'mimmo. — amigo secreto sem cadastro',
+    'meta.title': 'mimmo. - amigo secreto',
     'meta.description': 'sorteio de amigo secreto online e grátis, em 1 minuto. sem cadastro: cada pessoa recebe no email quem tirou.',
     'nav.home': 'mimmo. início',
     'nav.tag1': 'sem cadastro',
@@ -31,6 +31,9 @@ export const TEXTOS = {
     'opcional': 'opcional',
     'nome.titulo': 'dá um nome pro amigo secreto',
     'nome.placeholder': 'ex.: natal da firma, amigas da facul…',
+    'nome.obrigatorio': 'obrigatório',
+    'organizador.label': 'seu nome',
+    'organizador.placeholder': 'pra galera saber quem organizou',
 
     'galera.titulo': 'quem vai participar',
     'galera.hint': 'mínimo de 3 pessoas. só precisa de nome e email.',
@@ -68,6 +71,7 @@ export const TEXTOS = {
     'resumo.eyebrow': 'resumo',
     'resumo.tituloPadrao': 'seu amigo secreto',
     'resumo.pessoas': 'pessoas na roda',
+    'resumo.organizador': 'quem organiza',
     'resumo.regras': 'regrinhas',
     'resumo.quando': 'quando',
     'resumo.onde': 'onde',
@@ -85,6 +89,8 @@ export const TEXTOS = {
     'pronto.tituloPadrao': 'o sorteio',
     'pronto.falhas': 'não conseguimos enviar para: {lista}. confere esses emails.',
     'pronto.novo': 'fazer outro sorteio',
+    'pronto.spamTitulo': 'avisa a galera: olhem o spam!',
+    'pronto.spam': 'às vezes o email cai no spam ou em promoções. se cair, é só abrir e marcar “não é spam” — assim os próximos chegam direitinho na caixa de entrada.',
 
     'foot.frase': 'amigo secreto online, sem cadastro. feito pra quem ama dar presente (e receber também).',
 
@@ -92,9 +98,11 @@ export const TEXTOS = {
     'erro.conexao': 'sem conexão com o servidor. tenta de novo?',
     'erro.valorForm': 'o valor do presente está inválido.',
     'erro.dataForm': 'confere a data do evento.',
+    'erro.nomeForm': 'falta dar um nome pro amigo secreto.',
 
     // regras de validação (public/regras.js)
     'v.faltaNome': 'falta o nome',
+    'v.faltaNomeSorteio': 'dá um nome pro amigo secreto',
     'v.faltaEmail': 'falta o email',
     'v.emailInvalido': 'email inválido',
     'v.emailRepetido': 'email repetido',
@@ -110,7 +118,7 @@ export const TEXTOS = {
   },
 
   en: {
-    'meta.title': 'mimmo. — secret santa, no sign-up',
+    'meta.title': 'mimmo. - secret santa',
     'meta.description': 'free online secret santa generator. draw names in 1 minute, no sign-up: everyone gets their match by email.',
     'nav.home': 'mimmo. home',
     'nav.tag1': 'no sign-up',
@@ -135,6 +143,9 @@ export const TEXTOS = {
     'opcional': 'optional',
     'nome.titulo': 'name your secret santa',
     'nome.placeholder': 'e.g. office holiday party, college besties…',
+    'nome.obrigatorio': 'required',
+    'organizador.label': 'your name',
+    'organizador.placeholder': 'so everyone knows who’s hosting',
 
     'galera.titulo': 'who’s in',
     'galera.hint': 'at least 3 people. just a name and an email.',
@@ -172,6 +183,7 @@ export const TEXTOS = {
     'resumo.eyebrow': 'summary',
     'resumo.tituloPadrao': 'your secret santa',
     'resumo.pessoas': 'people in',
+    'resumo.organizador': 'host',
     'resumo.regras': 'rules',
     'resumo.quando': 'when',
     'resumo.onde': 'where',
@@ -189,6 +201,8 @@ export const TEXTOS = {
     'pronto.tituloPadrao': 'the draw',
     'pronto.falhas': 'we couldn’t send to: {lista}. double-check those emails.',
     'pronto.novo': 'start a new draw',
+    'pronto.spamTitulo': 'heads up: tell everyone to check spam!',
+    'pronto.spam': 'sometimes the email lands in spam or promotions. if it does, just open it and mark it as “not spam” — that way the next ones go straight to the inbox.',
 
     'foot.frase': 'secret santa online, no sign-up. made for people who love giving gifts (and getting them too).',
 
@@ -196,8 +210,10 @@ export const TEXTOS = {
     'erro.conexao': 'can’t reach the server. try again?',
     'erro.valorForm': 'the gift budget is invalid.',
     'erro.dataForm': 'check the event date.',
+    'erro.nomeForm': 'your secret santa needs a name.',
 
     'v.faltaNome': 'missing name',
+    'v.faltaNomeSorteio': 'give your secret santa a name',
     'v.faltaEmail': 'missing email',
     'v.emailInvalido': 'invalid email',
     'v.emailRepetido': 'duplicate email',

@@ -87,8 +87,13 @@
     <form id="form" class="layout" novalidate>
       <div class="cards">
         <section class="card reveal" aria-labelledby="t-nome">
-          <header class="card-head"><span class="num">01</span><h2 id="t-nome">{{nome.titulo}}</h2></header>
-          <input id="nome" class="input input--big" type="text" maxlength="80" placeholder="{{nome.placeholder}}" autocomplete="off">
+          <header class="card-head"><span class="num">01</span><h2 id="t-nome">{{nome.titulo}}</h2><span class="opt opt--req">{{nome.obrigatorio}}</span></header>
+          <input id="nome" class="input input--big" type="text" maxlength="80" placeholder="{{nome.placeholder}}" autocomplete="off" required aria-required="true" aria-describedby="nome-msg">
+          <span class="campo-msg" id="nome-msg" aria-live="polite"></span>
+          <label class="field organizador">
+            <span>{{organizador.label}} <em>· {{opcional}}</em></span>
+            <input id="organizador" class="input" type="text" maxlength="60" placeholder="{{organizador.placeholder}}" autocomplete="name">
+          </label>
         </section>
 
         <section class="card reveal" aria-labelledby="t-galera">
@@ -159,6 +164,13 @@
       <p class="eyebrow" id="p-eyebrow">{{pronto.eyebrow}}</p>
       <h2 class="pronto-title">{{{pronto.titulo}}}</h2>
       <p class="hero-sub" id="p-msg"></p>
+      <div class="aviso-spam" role="note">
+        <svg class="aviso-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 6 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <div>
+          <p class="aviso-titulo">{{pronto.spamTitulo}}</p>
+          <p class="aviso-texto">{{pronto.spam}}</p>
+        </div>
+      </div>
       <ul class="erros" id="p-falhas"></ul>
       <button type="button" id="novo" class="btn btn--primary btn--lg">{{pronto.novo}}</button>
     </section>

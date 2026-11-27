@@ -56,14 +56,14 @@ describe('rodando como função da vercel', () => {
 
   test('usa o corpo já lido pela vercel e envia os emails', async () => {
     transporte.enviados.length = 0;
-    const res = await post(JSON.stringify({ participantes: pessoas(4) }));
+    const res = await post(JSON.stringify({ nome: 'Teste', participantes: pessoas(4) }));
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { ok: true, enviados: 4, falhas: [] });
     assert.equal(transporte.enviados.length, 4);
   });
 
   test('validação funciona igual', async () => {
-    const res = await post(JSON.stringify({ participantes: pessoas(2) }));
+    const res = await post(JSON.stringify({ nome: 'Teste', participantes: pessoas(2) }));
     assert.equal(res.status, 400);
   });
 
@@ -74,7 +74,7 @@ describe('rodando como função da vercel', () => {
   });
 
   test('corpo grande demais vira 413', async () => {
-    const res = await post(JSON.stringify({ participantes: pessoas(3), lixo: 'x'.repeat(200_000) }));
+    const res = await post(JSON.stringify({ nome: 'Teste', participantes: pessoas(3), lixo: 'x'.repeat(200_000) }));
     assert.equal(res.status, 413);
   });
 
@@ -114,7 +114,7 @@ describe('envio em paralelo', () => {
     try {
       const t0 = Date.now();
       const res = await fetch(`${url}/api/sorteio`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ participantes: pessoas(8) }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: 'Teste', participantes: pessoas(8) }),
       });
       const ms = Date.now() - t0;
       assert.equal(res.status, 200);
@@ -132,7 +132,7 @@ describe('envio em paralelo', () => {
     const url = await subir(server);
     try {
       const res = await fetch(`${url}/api/sorteio`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ participantes: pessoas(6) }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: 'Teste', participantes: pessoas(6) }),
       });
       assert.deepEqual(await res.json(), { ok: true, enviados: 4, falhas: ['p1@x.com', 'p4@x.com'] });
     } finally {

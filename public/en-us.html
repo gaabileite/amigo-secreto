@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>mimmo. — secret santa, no sign-up</title>
+  <title>mimmo. - secret santa</title>
   <meta name="description" content="free online secret santa generator. draw names in 1 minute, no sign-up: everyone gets their match by email.">
   <meta name="theme-color" content="#efefed">
   <link rel="canonical" href="/en-us">
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="/en-us">
-  <meta property="og:title" content="mimmo. — secret santa, no sign-up">
+  <meta property="og:title" content="mimmo. - secret santa">
   <meta property="og:description" content="free online secret santa generator. draw names in 1 minute, no sign-up: everyone gets their match by email.">
   <meta property="og:image" content="/img/og-en.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -87,8 +87,13 @@
     <form id="form" class="layout" novalidate>
       <div class="cards">
         <section class="card reveal" aria-labelledby="t-nome">
-          <header class="card-head"><span class="num">01</span><h2 id="t-nome">name your secret santa</h2></header>
-          <input id="nome" class="input input--big" type="text" maxlength="80" placeholder="e.g. office holiday party, college besties…" autocomplete="off">
+          <header class="card-head"><span class="num">01</span><h2 id="t-nome">name your secret santa</h2><span class="opt opt--req">required</span></header>
+          <input id="nome" class="input input--big" type="text" maxlength="80" placeholder="e.g. office holiday party, college besties…" autocomplete="off" required aria-required="true" aria-describedby="nome-msg">
+          <span class="campo-msg" id="nome-msg" aria-live="polite"></span>
+          <label class="field organizador">
+            <span>your name <em>· optional</em></span>
+            <input id="organizador" class="input" type="text" maxlength="60" placeholder="so everyone knows who’s hosting" autocomplete="name">
+          </label>
         </section>
 
         <section class="card reveal" aria-labelledby="t-galera">
@@ -159,6 +164,13 @@
       <p class="eyebrow" id="p-eyebrow">all done</p>
       <h2 class="pronto-title">done, names <span class="accent">drawn.</span></h2>
       <p class="hero-sub" id="p-msg"></p>
+      <div class="aviso-spam" role="note">
+        <svg class="aviso-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 6 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <div>
+          <p class="aviso-titulo">heads up: tell everyone to check spam!</p>
+          <p class="aviso-texto">sometimes the email lands in spam or promotions. if it does, just open it and mark it as “not spam” — that way the next ones go straight to the inbox.</p>
+        </div>
+      </div>
       <ul class="erros" id="p-falhas"></ul>
       <button type="button" id="novo" class="btn btn--primary btn--lg">start a new draw</button>
     </section>

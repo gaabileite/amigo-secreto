@@ -256,3 +256,24 @@ describe('idiomaDoCabecalho', async () => {
     assert.equal(idiomaDoCabecalho(req('es-ES')), 'en');
   });
 });
+
+describe('nome do sorteio e quem organizou na api', () => {
+  let srv;
+  before(async () => { srv = await subirApp(); });
+  after(() => srv.fechar());
+
+  test('sem nome do sorteio: 400 e nada é enviado', async () => {
+    srv.transporte.enviados.length = 0;
+    const res = await srv.post({ nome: '  ', participantes: pessoas(3) });
+    assert.equal(res.status, 400);
+    assert.deepEqual((await res.json()).erros, ['falta dar um nome pro amigo secreto.']);
+    assert.equal(srv.transporte.enviados.length, 0);
+  });
+
+  test('quem organizou vai em todos os emails', async () => {
+    srv.transporte.enviados.length = 0;
+    await srv.post({ nome: 'Natal', organizador: 'Gabi', participantes: pessoas(3) });
+    assert.equal(srv.transporte.enviados.length, 3);
+    for (const m of srv.transporte.enviados) assert.match(m.text, /quem organizou: Gabi/);
+  });
+});

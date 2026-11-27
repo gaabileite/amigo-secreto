@@ -192,6 +192,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
 
   test('mostra o erro do servidor quando o sorteio é impossível', async () => {
     const page = await abrir();
+    await page.fill('#nome', 'Teste');
     await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
     await page.selectOption('#regra-a', { label: 'Ana' });
     await page.selectOption('#regra-b', { label: 'Bia' });
@@ -202,12 +203,65 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.close();
   });
 
+  test('nome do sorteio é obrigatório', async () => {
+    srv.transporte.enviados.length = 0;
+    const page = await abrir();
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+    // ainda não mexeu no campo: sem mensagem
+    assert.equal(await page.locator('#nome-msg').textContent(), '');
+    await page.click('#sortear');
+    assert.equal(await page.locator('#nome-msg').textContent(), 'dá um nome pro amigo secreto');
+    assert.equal(await page.locator('#nome').getAttribute('aria-invalid'), 'true');
+    assert.match(await page.locator('#erros').textContent(), /falta dar um nome pro amigo secreto/);
+    assert.equal(srv.transporte.enviados.length, 0);
+    // o foco vai pro campo com problema
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'nome');
+    await page.fill('#nome', 'Natal');
+    assert.equal(await page.locator('#nome-msg').textContent(), '');
+    assert.equal(await page.locator('#nome').getAttribute('aria-invalid'), null);
+    await page.close();
+  });
+
+  test('sair do nome do sorteio vazio já mostra a mensagem', async () => {
+    const page = await abrir();
+    await page.focus('#nome');
+    await page.focus('#organizador');
+    assert.equal(await page.locator('#nome-msg').textContent(), 'dá um nome pro amigo secreto');
+    await page.close();
+  });
+
+  test('"seu nome" é opcional, aparece no resumo e vai no email', async () => {
+    srv.transporte.enviados.length = 0;
+    const page = await abrir();
+    await page.fill('#nome', 'Natal');
+    await page.fill('#organizador', 'Gabi');
+    assert.match(await page.locator('#r-lista').textContent(), /quem organiza\s*Gabi/);
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+    await page.click('#sortear');
+    await page.locator('#pronto').waitFor({ state: 'visible' });
+    for (const m of srv.transporte.enviados) assert.match(m.text, /quem organizou: Gabi/);
+    await page.close();
+  });
+
+  test('tela final mostra o aviso pra olhar o spam', async () => {
+    const page = await abrir();
+    await page.fill('#nome', 'Natal');
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+    await page.click('#sortear');
+    await page.locator('#pronto').waitFor({ state: 'visible' });
+    assert.ok(await page.locator('.aviso-spam').isVisible());
+    assert.match(await page.locator('.aviso-spam').textContent(), /olhem o spam![\s\S]*não é spam/);
+    await page.close();
+  });
+
   test('rascunho sobrevive a recarregar a página', async () => {
     const page = await abrir();
     await page.fill('#nome', 'Rascunho');
+    await page.fill('#organizador', 'Gabi');
     await nome(page, 0).fill('Ana');
     await page.reload();
     assert.equal(await page.locator('#nome').inputValue(), 'Rascunho');
+    assert.equal(await page.locator('#organizador').inputValue(), 'Gabi');
     assert.equal(await nome(page, 0).inputValue(), 'Ana');
     await page.close();
   });
@@ -229,7 +283,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     const page = await abrirEmIngles();
     assert.equal(new URL(page.url()).pathname, '/en-us');
     assert.equal(await page.getAttribute('html', 'lang'), 'en-US');
-    assert.equal(await page.title(), 'mimmo. — secret santa, no sign-up');
+    assert.equal(await page.title(), 'mimmo. - secret santa');
     assert.equal(await page.locator('#sortear').textContent(), 'draw names');
     assert.equal(await page.locator('.lang-btn[aria-current="page"]').textContent(), 'en');
     assert.equal(await nome(page, 0).getAttribute('placeholder'), 'name');
@@ -315,6 +369,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
 
   test('erro do servidor vem em inglês na página em inglês', async () => {
     const page = await abrirEmIngles();
+    await page.fill('#nome', 'Teste');
     await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
     await page.selectOption('#regra-a', { label: 'Ana' });
     await page.selectOption('#regra-b', { label: 'Bia' });

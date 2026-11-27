@@ -158,3 +158,17 @@ describe('montarEmail em inglês', () => {
     assert.match(montarEmail({ ...base, idioma: 'de' }).text, /você tirou: bruno/);
   });
 });
+
+describe('quem organizou no email', () => {
+  test('aparece quando informado', () => {
+    assert.match(montarEmail({ ...base, organizador: 'Gabi' }).text, /quem organizou: Gabi/);
+    assert.match(montarEmail({ ...base, organizador: 'Gabi', idioma: 'en' }).text, /hosted by: Gabi/);
+  });
+  test('some quando não informado', () => {
+    assert.ok(!/quem organizou/.test(montarEmail(base).text));
+  });
+  test('é escapado no html', () => {
+    const { html } = montarEmail({ ...base, organizador: '<img src=x>' });
+    assert.ok(!html.includes('<img src=x>'));
+  });
+});

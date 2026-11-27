@@ -41,6 +41,11 @@ export function pessoasValidas(pessoas) {
   return pessoas.filter((p) => !linhaVazia(p) && !erros.get(p.id).nome && !erros.get(p.id).email);
 }
 
+/** erro do nome do sorteio (obrigatório), ou '' se ok */
+export function erroNomeSorteio(nome, idioma = 'pt') {
+  return limpo(nome) ? '' : t(idioma, 'v.faltaNomeSorteio');
+}
+
 /** erro ao criar uma regrinha entre a e b, ou '' se ok */
 export function erroRegra(a, b, regras, idioma = 'pt') {
   if (!a || !b) return t(idioma, 'v.regraDuas');

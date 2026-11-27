@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>mimmo. — amigo secreto sem cadastro</title>
+  <title>mimmo. - amigo secreto</title>
   <meta name="description" content="sorteio de amigo secreto online e grátis, em 1 minuto. sem cadastro: cada pessoa recebe no email quem tirou.">
   <meta name="theme-color" content="#efefed">
   <link rel="canonical" href="/pt-br">
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="/pt-br">
-  <meta property="og:title" content="mimmo. — amigo secreto sem cadastro">
+  <meta property="og:title" content="mimmo. - amigo secreto">
   <meta property="og:description" content="sorteio de amigo secreto online e grátis, em 1 minuto. sem cadastro: cada pessoa recebe no email quem tirou.">
   <meta property="og:image" content="/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -87,8 +87,13 @@
     <form id="form" class="layout" novalidate>
       <div class="cards">
         <section class="card reveal" aria-labelledby="t-nome">
-          <header class="card-head"><span class="num">01</span><h2 id="t-nome">dá um nome pro amigo secreto</h2></header>
-          <input id="nome" class="input input--big" type="text" maxlength="80" placeholder="ex.: natal da firma, amigas da facul…" autocomplete="off">
+          <header class="card-head"><span class="num">01</span><h2 id="t-nome">dá um nome pro amigo secreto</h2><span class="opt opt--req">obrigatório</span></header>
+          <input id="nome" class="input input--big" type="text" maxlength="80" placeholder="ex.: natal da firma, amigas da facul…" autocomplete="off" required aria-required="true" aria-describedby="nome-msg">
+          <span class="campo-msg" id="nome-msg" aria-live="polite"></span>
+          <label class="field organizador">
+            <span>seu nome <em>· opcional</em></span>
+            <input id="organizador" class="input" type="text" maxlength="60" placeholder="pra galera saber quem organizou" autocomplete="name">
+          </label>
         </section>
 
         <section class="card reveal" aria-labelledby="t-galera">
@@ -159,6 +164,13 @@
       <p class="eyebrow" id="p-eyebrow">sorteio feito</p>
       <h2 class="pronto-title">pronto, tá <span class="accent">sorteado.</span></h2>
       <p class="hero-sub" id="p-msg"></p>
+      <div class="aviso-spam" role="note">
+        <svg class="aviso-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 6 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <div>
+          <p class="aviso-titulo">avisa a galera: olhem o spam!</p>
+          <p class="aviso-texto">às vezes o email cai no spam ou em promoções. se cair, é só abrir e marcar “não é spam” — assim os próximos chegam direitinho na caixa de entrada.</p>
+        </div>
+      </div>
       <ul class="erros" id="p-falhas"></ul>
       <button type="button" id="novo" class="btn btn--primary btn--lg">fazer outro sorteio</button>
     </section>

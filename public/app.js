@@ -1,5 +1,5 @@
 import {
-  MINIMO, linhaVazia, errosPessoas, pessoasValidas, erroRegra, erroValor, erroData, errosGerais,
+  MINIMO, linhaVazia, errosPessoas, pessoasValidas, erroRegra, erroValor, erroData, errosGerais, erroNomeSorteio,
 } from './regras.js';
 import { t as traduzir, idiomaDaPagina, LOCALE, MOEDA } from './i18n.js';
 
@@ -15,6 +15,7 @@ let uid = 0;
 const novaPessoa = (nome = '', email = '') => ({ id: ++uid, nome, email });
 const estadoInicial = () => ({
   nome: '',
+  organizador: '',
   pessoas: [novaPessoa(), novaPessoa(), novaPessoa()],
   regras: [], // [{a: id, b: id}]
   local: '',
@@ -50,7 +51,7 @@ function limparRascunho() {
 
 // ---------- elementos ----------
 const el = {
-  form: $('#form'), nome: $('#nome'), pessoas: $('#pessoas'), tpl: $('#tpl-pessoa'),
+  form: $('#form'), nome: $('#nome'), nomeMsg: $('#nome-msg'), organizador: $('#organizador'), pessoas: $('#pessoas'), tpl: $('#tpl-pessoa'),
   addPessoa: $('#add-pessoa'), contador: $('#contador'),
   regraA: $('#regra-a'), regraB: $('#regra-b'), addRegra: $('#add-regra'), regras: $('#regras'), regraMsg: $('#regra-msg'),
   local: $('#local'), data: $('#data'), dataMsg: $('#data-msg'), hora: $('#hora'),
@@ -155,6 +156,7 @@ function renderResumo() {
   el.contador.classList.toggle('ok', n >= MINIMO);
 
   const linhas = [];
+  if (state.organizador.trim()) linhas.push([t('resumo.organizador'), state.organizador.trim()]);
   if (state.regras.length) linhas.push([t('resumo.regras'), `${state.regras.length}`]);
   if (state.data && !erroData(state.data)) linhas.push([t('resumo.quando'), formatarData(state.data, state.hora)]);
   if (state.local.trim()) linhas.push([t('resumo.onde'), state.local.trim()]);
@@ -167,6 +169,7 @@ function renderResumo() {
 
 function renderTudo() {
   el.nome.value = state.nome;
+  el.organizador.value = state.organizador || '';
   el.local.value = state.local;
   el.data.value = state.data;
   el.hora.value = state.hora;
@@ -200,7 +203,9 @@ function mostrarErros(lista) {
   el.erros.innerHTML = lista.map((e) => `<li>${esc(e)}</li>`).join('');
 }
 function errosDoFormulario() {
-  const erros = errosGerais(state.pessoas, idioma);
+  const erros = [];
+  if (erroNomeSorteio(state.nome)) erros.push(t('erro.nomeForm'));
+  erros.push(...errosGerais(state.pessoas, idioma));
   if (erroValor(state.valor)) erros.push(t('erro.valorForm'));
   if (erroData(state.data, hojeISO())) erros.push(t('erro.dataForm'));
   return erros;
@@ -213,7 +218,15 @@ const bind = (input, chave, extra) => input.addEventListener('input', () => {
   renderResumo();
   salvarRascunho();
 });
-bind(el.nome, 'nome');
+// nome do sorteio é obrigatório: a mensagem aparece depois de sair do campo ou de tentar sortear
+let nomeTocado = false;
+const renderMsgNome = () => {
+  const visivel = nomeTocado || tentouSortear;
+  renderCampoMsg(el.nome, el.nomeMsg, visivel ? erroNomeSorteio(state.nome, idioma) : '');
+};
+bind(el.nome, 'nome', renderMsgNome);
+el.nome.addEventListener('blur', () => { nomeTocado = true; renderMsgNome(); });
+bind(el.organizador, 'organizador');
 bind(el.local, 'local');
 bind(el.hora, 'hora');
 const renderMsgData = () => renderCampoMsg(el.data, el.dataMsg, erroData(state.data, hojeISO(), idioma));
@@ -288,12 +301,13 @@ el.form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   tentouSortear = true;
   renderErrosPessoas();
+  renderMsgNome();
   renderMsgValor();
   renderMsgData();
   const erros = errosDoFormulario();
   mostrarErros(erros);
   if (erros.length) {
-    el.pessoas.querySelector('[aria-invalid="true"]')?.focus();
+    el.form.querySelector('[aria-invalid="true"]')?.focus();
     return;
   }
 
@@ -301,6 +315,7 @@ el.form.addEventListener('submit', async (ev) => {
   const idx = new Map(preenchidas.map((p, i) => [p.id, i]));
   const payload = {
     nome: state.nome.trim(),
+    organizador: (state.organizador || '').trim(),
     participantes: preenchidas.map((p) => ({ nome: p.nome.trim(), email: p.email.trim() })),
     restricoes: state.regras.filter((r) => idx.has(r.a) && idx.has(r.b)).map((r) => [idx.get(r.a), idx.get(r.b)]),
     local: state.local.trim(),
@@ -356,8 +371,10 @@ el.novo.addEventListener('click', () => {
   ultimoResultado = null;
   tocados.clear();
   tentouSortear = false;
+  nomeTocado = false;
+  el.nome.removeAttribute('aria-invalid');
   mostrarErros([]);
-  [el.valorMsg, el.dataMsg, el.regraMsg].forEach((m) => { m.textContent = ''; });
+  [el.valorMsg, el.dataMsg, el.regraMsg, el.nomeMsg].forEach((m) => { m.textContent = ''; });
   alternarTelas(false);
   renderTudo();
   el.form.scrollIntoView({ behavior: 'smooth' });

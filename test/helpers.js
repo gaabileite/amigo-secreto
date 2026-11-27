@@ -27,8 +27,13 @@ export async function subirApp(opts = {}) {
     url,
     transporte,
     fechar: () => new Promise((r) => server.close(r)),
+    // o nome do sorteio é obrigatório: se o teste não mandar, usa um padrão (pra testar a falta, mande nome: '')
     post: (body, headers = { 'Content-Type': 'application/json' }) =>
-      fetch(`${url}/api/sorteio`, { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      fetch(`${url}/api/sorteio`, {
+        method: 'POST',
+        headers,
+        body: typeof body === 'string' ? body : JSON.stringify({ nome: 'Teste', ...body }),
+      }),
   };
 }
 
