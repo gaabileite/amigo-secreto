@@ -10,7 +10,7 @@ sorteio de amigo secreto sem cadastro. adiciona nome e email da galera, a gente 
 - definir local, dia e hora do evento
 - definir o valor do presente: no máximo, no mínimo ou mais ou menos
 - o rascunho fica salvo no navegador até o sorteio ser feito
-- português e inglês: abre no idioma do navegador, dá pra trocar no botão **pt / en** do topo, e o email sai no idioma de quem organizou (com r$ ou $)
+- português e inglês: o app abre sempre em português; o inglês é ativado no botão **pt / en** do topo (a escolha fica salva) e o email sai no idioma de quem organizou (com r$ ou $)
 
 ## rodando
 

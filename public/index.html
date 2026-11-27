@@ -20,7 +20,7 @@
   <script>
     try {
       var s = localStorage.getItem('mimo:idioma');
-      var l = s === 'pt' || s === 'en' ? s : (/^pt/i.test((navigator.languages || [navigator.language])[0] || 'pt') ? 'pt' : 'en');
+      var l = s === 'en' ? 'en' : 'pt';
       document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en';
     } catch (e) {}
     // se o js principal falhar, mostra o que tiver

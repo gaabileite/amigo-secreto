@@ -85,23 +85,18 @@ describe('t()', () => {
 });
 
 describe('idiomaInicial', () => {
-  test('respeita o idioma salvo', () => {
-    assert.equal(idiomaInicial('en', ['pt-BR']), 'en');
-    assert.equal(idiomaInicial('pt', ['en-US']), 'pt');
+  test('respeita o idioma escolhido no botão', () => {
+    assert.equal(idiomaInicial('en'), 'en');
+    assert.equal(idiomaInicial('pt'), 'pt');
   });
-  test('usa o navegador quando não tem salvo', () => {
-    assert.equal(idiomaInicial(null, ['pt-BR', 'en']), 'pt');
-    assert.equal(idiomaInicial(null, ['pt-PT']), 'pt');
-    assert.equal(idiomaInicial(null, ['en-GB']), 'en');
-    assert.equal(idiomaInicial(null, ['es-ES']), 'en');
-    assert.equal(idiomaInicial(null, ['fr']), 'en');
+  test('sem escolha: sempre português', () => {
+    assert.equal(idiomaInicial(null), 'pt');
+    assert.equal(idiomaInicial(undefined), 'pt');
+    assert.equal(idiomaInicial(''), 'pt');
   });
-  test('salvo inválido é ignorado', () => {
-    assert.equal(idiomaInicial('klingon', ['en-US']), 'en');
-  });
-  test('sem informação nenhuma: português', () => {
-    assert.equal(idiomaInicial(null, []), 'pt');
-    assert.equal(idiomaInicial(undefined, undefined), 'pt');
+  test('valor salvo inválido cai pro português', () => {
+    assert.equal(idiomaInicial('klingon'), 'pt');
+    assert.equal(idiomaInicial('en-US'), 'pt');
   });
 });
 

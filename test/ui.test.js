@@ -31,6 +31,11 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     page.errosJs = erros;
     return page;
   }
+  async function abrirEmIngles() {
+    const page = await abrir('en-US');
+    await page.click('[data-lang="en"]');
+    return page;
+  }
   const nome = (page, i) => page.locator('.pessoa').nth(i).locator('[data-k="nome"]');
   const email = (page, i) => page.locator('.pessoa').nth(i).locator('[data-k="email"]');
   const msg = (page, i, k) => page.locator('.pessoa').nth(i).locator(`[data-msg="${k}"]`);
@@ -214,8 +219,17 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
   // ---------- idiomas ----------
   const textoVisivel = (page) => page.evaluate(() => document.body.innerText);
 
-  test('abre em inglês quando o navegador está em inglês', async () => {
+  test('abre em português mesmo com o navegador em inglês', async () => {
     const page = await abrir('en-US');
+    assert.equal(await page.getAttribute('html', 'lang'), 'pt-BR');
+    assert.equal(await page.locator('#sortear').textContent(), 'realizar sorteio');
+    assert.equal(await page.locator('[data-lang="pt"]').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(page.errosJs, []);
+    await page.close();
+  });
+
+  test('o inglês aparece só pelo botão, e por completo', async () => {
+    const page = await abrirEmIngles();
     assert.equal(await page.getAttribute('html', 'lang'), 'en');
     assert.equal(await page.title(), 'mimo. — secret santa, no sign-up');
     assert.equal(await page.locator('#sortear').textContent(), 'draw names');
@@ -228,7 +242,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.close();
   });
 
-  test('abre em português quando o navegador está em português', async () => {
+  test('abre em português com o navegador em português', async () => {
     const page = await abrir('pt-BR');
     assert.equal(await page.getAttribute('html', 'lang'), 'pt-BR');
     assert.equal(await page.locator('[data-lang="pt"]').getAttribute('aria-pressed'), 'true');
@@ -274,7 +288,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
   });
 
   test('mensagens dos campos em inglês e trocam junto com o idioma', async () => {
-    const page = await abrir('en-US');
+    const page = await abrirEmIngles();
     await nome(page, 0).fill('Ana');
     await email(page, 0).fill('ana@');
     await email(page, 1).fill('b@x.com');
@@ -292,7 +306,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
 
   test('fluxo completo em inglês: email sai em inglês', async () => {
     srv.transporte.enviados.length = 0;
-    const page = await abrir('en-US');
+    const page = await abrirEmIngles();
     await page.fill('#nome', 'Office Party');
     await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
     await page.click('.chip[data-tipo="minimo"]');
@@ -313,7 +327,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
   });
 
   test('erro do servidor vem no idioma escolhido', async () => {
-    const page = await abrir('en-US');
+    const page = await abrirEmIngles();
     await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
     await page.selectOption('#regra-a', { label: 'Ana' });
     await page.selectOption('#regra-b', { label: 'Bia' });

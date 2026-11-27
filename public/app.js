@@ -11,7 +11,7 @@ const IDIOMA_KEY = 'mimo:idioma';
 function lerIdiomaSalvo() {
   try { return localStorage.getItem(IDIOMA_KEY); } catch { return null; }
 }
-let idioma = idiomaInicial(lerIdiomaSalvo(), navigator.languages || [navigator.language]);
+let idioma = idiomaInicial(lerIdiomaSalvo());
 const t = (chave, vars) => traduzir(idioma, chave, vars);
 
 let uid = 0;
