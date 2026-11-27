@@ -38,4 +38,4 @@ export async function subirApp(opts = {}) {
 }
 
 /** extrai o nome de quem a pessoa tirou a partir do texto do email */
-export const quemTirou = (msg) => msg.text.match(/você tirou: (.+)/)[1];
+export const quemTirou = (msg) => msg.text.match(/você tirou: (.+)/)[1].toLowerCase();
