@@ -131,7 +131,16 @@ describe('geração das páginas', () => {
     assert.match(gerarPagina('pt', '{{resumo.nota}}'), /&lt;b&gt;/);
   });
 
-  test('não existe mais index.html solto', () => {
+  test('logo com fita e laço claros no tema escuro (site e ícone da aba)', () => {
+    const css = ler('public/app.css');
+    assert.match(css, /@media \(prefers-color-scheme: dark\)[\s\S]*?--logo-fita: #f2f2f0;/);
+    assert.match(css, /--logo-laco: var\(--ink\)/);
+    const icone = ler('public/img/logo-icone.svg');
+    assert.match(icone, /@media \(prefers-color-scheme: dark\) \{ \.d \{ stroke: #f2f2f0; \} \}/);
+    assert.equal((icone.match(/class="d"/g) || []).length, 2);
+  });
+
+    test('não existe mais index.html solto', () => {
     assert.ok(!existsSync(new URL('../public/index.html', import.meta.url)));
   });
 });

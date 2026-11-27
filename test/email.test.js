@@ -1,6 +1,8 @@
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarEmail, criarTransporte, LOGO_CID, PRESENTE_CID, CADEADO_CID, CANTOS } from '../lib/email.js';
+import {
+  montarEmail, criarTransporte, LOGO_CID, PRESENTE_CID, CADEADO_CID, CANTOS, LOGO_ESCURO_CID, PRESENTE_ESCURO_CID,
+} from '../lib/email.js';
 
 const base = {
   nomeSorteio: 'Natal da Firma',
@@ -22,7 +24,7 @@ describe('montarEmail', () => {
 
   test('saudação com o nome de quem recebe, como foi digitado', () => {
     const { html, text } = montarEmail(base);
-    assert.match(html, /oi, <span style="color:#e2340d;">Gabriela!<\/span>/);
+    assert.match(html, /oi, <span class="e-acento" style="color:#e2340d;">Gabriela!<\/span>/);
     assert.match(text, /oi, Gabriela! o seu amigo secreto foi sorteado\. você tirou: Lucas/);
   });
 
@@ -50,6 +52,19 @@ describe('montarEmail', () => {
       assert.match(t, /shhh! guarda segredo até a revelação, combinado\?/);
       assert.ok(!/boas ideias/.test(t));
     }
+  });
+
+  test('modo escuro avisado (apple mail, outlook): troca logo e presente por versões com detalhes claros', () => {
+    const { html } = montarEmail(base);
+    assert.match(html, /<meta name="color-scheme" content="light dark">/);
+    assert.match(html, /@media \(prefers-color-scheme: dark\)[\s\S]*\.e-so-claro \{ display: none !important; \}[\s\S]*\.e-so-escuro \{ display: block !important; \}/);
+    // versão clara aparece por padrão; a escura começa escondida (inclusive no gmail, que ignora o modo escuro)
+    assert.match(html, /<img class="e-so-claro" src="cid:logo@mimo"/);
+    assert.match(html, /<div class="e-so-escuro" style="display:none;mso-hide:all;"><img src="cid:logo-escuro@mimo"/);
+    assert.match(html, /<img class="e-so-claro" src="cid:presente@mimo"/);
+    assert.match(html, /<div class="e-so-escuro" style="display:none;mso-hide:all;"><img src="cid:presente-escuro@mimo"/);
+    // cores escuras do design system
+    for (const cor of ['#0b0b0b', '#151515', '#f9f9f9', '#f2603c']) assert.ok(html.includes(cor), cor);
   });
 
   test('modo escuro: blocos de cor fixa são imagens, não fundos que o gmail inverte', () => {
@@ -122,7 +137,9 @@ describe('montarEmail', () => {
 
   test('anexa logo, presente, cadeado e cantos, todos referenciados no html', () => {
     const { html, attachments } = montarEmail(base);
-    assert.deepEqual(attachments.map((a) => a.cid), [LOGO_CID, PRESENTE_CID, CADEADO_CID, ...CANTOS.map((c) => c.cid)]);
+    assert.deepEqual(attachments.map((a) => a.cid), [
+      LOGO_CID, PRESENTE_CID, CADEADO_CID, LOGO_ESCURO_CID, PRESENTE_ESCURO_CID, ...CANTOS.map((c) => c.cid),
+    ]);
     for (const a of attachments) {
       assert.ok(html.includes(`src="cid:${a.cid}"`), a.cid);
       assert.equal(a.contentType, 'image/png');
