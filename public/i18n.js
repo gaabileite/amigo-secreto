@@ -7,7 +7,7 @@ export const PADRAO = 'pt';
 export const TEXTOS = {
   pt: {
     'meta.title': 'mimmo. — amigo secreto sem cadastro',
-    'meta.description': 'sorteio de amigo secreto em 1 minuto. sem conta, direto no email de cada um.',
+    'meta.description': 'sorteio de amigo secreto online e grátis, em 1 minuto. sem cadastro: cada pessoa recebe no email quem tirou.',
     'nav.home': 'mimmo. início',
     'nav.tag1': 'sem cadastro',
     'nav.tag2': 'grátis',
@@ -19,7 +19,8 @@ export const TEXTOS = {
     'hero.w1': 'sorteia,',
     'hero.w2': 'embrulha,',
     'hero.w3': 'surpreende.',
-    'hero.sub': 'junta a galera, a gente sorteia e manda no email de cada um. ninguém vê o resultado — nem você.',
+    'hero.eyebrow': 'sorteio de amigo secreto online',
+    'hero.sub': 'organiza o amigo secreto da galera em 1 minuto: a gente sorteia e manda no email de cada um quem tirou. ninguém vê o resultado — nem você.',
     'hero.cta': 'bora começar ↓',
 
     'steps.label': 'como funciona',
@@ -28,7 +29,7 @@ export const TEXTOS = {
     'steps.3': 'sorteia e cada um recebe o seu por email',
 
     'opcional': 'opcional',
-    'nome.titulo': 'dá um nome pro sorteio',
+    'nome.titulo': 'dá um nome pro amigo secreto',
     'nome.placeholder': 'ex.: natal da firma, amigas da facul…',
 
     'galera.titulo': 'quem vai participar',
@@ -85,7 +86,7 @@ export const TEXTOS = {
     'pronto.falhas': 'não conseguimos enviar para: {lista}. confere esses emails.',
     'pronto.novo': 'fazer outro sorteio',
 
-    'foot.frase': 'feito pra quem ama dar presente (e receber também).',
+    'foot.frase': 'amigo secreto online, sem cadastro. feito pra quem ama dar presente (e receber também).',
 
     'erro.servidor': 'algo deu errado. tenta de novo?',
     'erro.conexao': 'sem conexão com o servidor. tenta de novo?',
@@ -110,7 +111,7 @@ export const TEXTOS = {
 
   en: {
     'meta.title': 'mimmo. — secret santa, no sign-up',
-    'meta.description': 'draw names for your secret santa in 1 minute. no account, straight to everyone’s inbox.',
+    'meta.description': 'free online secret santa generator. draw names in 1 minute, no sign-up: everyone gets their match by email.',
     'nav.home': 'mimmo. home',
     'nav.tag1': 'no sign-up',
     'nav.tag2': 'free',
@@ -122,7 +123,8 @@ export const TEXTOS = {
     'hero.w1': 'draw,',
     'hero.w2': 'wrap,',
     'hero.w3': 'surprise.',
-    'hero.sub': 'add your crew, we draw the names and email everyone their match. nobody sees the results — not even you.',
+    'hero.eyebrow': 'online secret santa generator',
+    'hero.sub': 'run your secret santa in 1 minute: we draw the names and email everyone their match. nobody sees the results — not even you.',
     'hero.cta': 'let’s go ↓',
 
     'steps.label': 'how it works',
@@ -131,7 +133,7 @@ export const TEXTOS = {
     'steps.3': 'draw, and everyone gets their match by email',
 
     'opcional': 'optional',
-    'nome.titulo': 'name your gift exchange',
+    'nome.titulo': 'name your secret santa',
     'nome.placeholder': 'e.g. office holiday party, college besties…',
 
     'galera.titulo': 'who’s in',
@@ -188,7 +190,7 @@ export const TEXTOS = {
     'pronto.falhas': 'we couldn’t send to: {lista}. double-check those emails.',
     'pronto.novo': 'start a new draw',
 
-    'foot.frase': 'made for people who love giving gifts (and getting them too).',
+    'foot.frase': 'secret santa online, no sign-up. made for people who love giving gifts (and getting them too).',
 
     'erro.servidor': 'something went wrong. try again?',
     'erro.conexao': 'can’t reach the server. try again?',

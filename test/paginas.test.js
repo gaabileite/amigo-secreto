@@ -55,6 +55,18 @@ describe('geração das páginas', () => {
     assert.ok(!/draw names|ground rules|people in</.test(pt), 'inglês na página em português');
   });
 
+  test('deixa claro que é amigo secreto / secret santa', () => {
+    const pt = ler('public/pt-br.html');
+    const en = ler('public/en-us.html');
+    assert.match(pt, /class="hero-tag">.*sorteio de amigo secreto online<\/p>/);
+    assert.match(en, /class="hero-tag">.*online secret santa generator<\/p>/);
+    const conta = (html, re) => (html.replace(/<head>[\s\S]*<\/head>/, '').match(re) || []).length;
+    assert.ok(conta(pt, /amigo secreto/g) >= 4, 'amigo secreto aparece pouco na página em português');
+    assert.ok(conta(en, /secret santa/g) >= 4, 'secret santa aparece pouco na página em inglês');
+    assert.match(pt, /<meta name="description" content="[^"]*amigo secreto/);
+    assert.match(en, /<meta name="description" content="[^"]*secret santa/);
+  });
+
   test('textos com marcação viram html; o resto é escapado', () => {
     const pt = ler('public/pt-br.html');
     assert.match(pt, /<b>mimo\.sorteio@gmail\.com<\/b>/);

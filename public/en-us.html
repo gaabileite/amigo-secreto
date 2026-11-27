@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>mimmo. — secret santa, no sign-up</title>
-  <meta name="description" content="draw names for your secret santa in 1 minute. no account, straight to everyone’s inbox.">
+  <meta name="description" content="free online secret santa generator. draw names in 1 minute, no sign-up: everyone gets their match by email.">
   <meta name="theme-color" content="#efefed">
   <link rel="canonical" href="/en-us">
   <link rel="alternate" hreflang="pt-BR" href="/pt-br">
@@ -17,7 +17,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="/en-us">
   <meta property="og:title" content="mimmo. — secret santa, no sign-up">
-  <meta property="og:description" content="draw names for your secret santa in 1 minute. no account, straight to everyone’s inbox.">
+  <meta property="og:description" content="free online secret santa generator. draw names in 1 minute, no sign-up: everyone gets their match by email.">
   <meta property="og:image" content="/img/og-en.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,10 +61,11 @@
   <main id="app">
     <section class="hero">
       <div class="hero-txt">
+        <p class="hero-tag"><svg aria-hidden="true"><use href="#presente"/></svg>online secret santa generator</p>
         <h1 class="hero-title" aria-label="draw, wrap, surprise.">
           <span class="w">draw,</span> <span class="w">wrap,</span> <span class="w accent">surprise.</span>
         </h1>
-        <p class="hero-sub">add your crew, we draw the names and email everyone their match. nobody sees the results — not even you.</p>
+        <p class="hero-sub">run your secret santa in 1 minute: we draw the names and email everyone their match. nobody sees the results — not even you.</p>
         <a class="btn btn--primary btn--lg" href="#form">let’s go ↓</a>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -86,7 +87,7 @@
     <form id="form" class="layout" novalidate>
       <div class="cards">
         <section class="card reveal" aria-labelledby="t-nome">
-          <header class="card-head"><span class="num">01</span><h2 id="t-nome">name your gift exchange</h2></header>
+          <header class="card-head"><span class="num">01</span><h2 id="t-nome">name your secret santa</h2></header>
           <input id="nome" class="input input--big" type="text" maxlength="80" placeholder="e.g. office holiday party, college besties…" autocomplete="off">
         </section>
 
@@ -165,7 +166,7 @@
 
   <footer class="foot">
     <span class="logo logo--sm" aria-label="mimmo."><svg class="logo-icone" aria-hidden="true"><use href="#presente"/></svg><span class="logo-txt">mimmo<span class="logo-ponto">.</span></span></span>
-    <span>made for people who love giving gifts (and getting them too).</span>
+    <span>secret santa online, no sign-up. made for people who love giving gifts (and getting them too).</span>
   </footer>
 
   <template id="tpl-pessoa">
