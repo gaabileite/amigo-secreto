@@ -147,7 +147,34 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await page.close();
   });
 
-  test('não dá pra remover abaixo de 3 pessoas', async () => {
+  test('no celular, o topo não mostra etiquetas e nada sai da tela', async () => {
+    for (const [largura, caminho] of [[320, '/pt-br'], [375, '/en-us'], [402, '/en-us'], [430, '/pt-br'], [700, '/en-us']]) {
+      const page = await browser.newPage({ viewport: { width: largura, height: 800 }, reducedMotion: 'reduce' });
+      await page.goto(srv.url + caminho);
+      for (const tag of await page.locator('.nav-tags .tag').all()) assert.ok(!(await tag.isVisible()), `${largura}px: etiqueta visível`);
+      assert.ok(await page.locator('a.autora').isVisible(), `${largura}px`);
+      const sobra = await page.evaluate(() => {
+        const b = document.querySelector('a.autora').getBoundingClientRect();
+        return { direita: b.right, largura: window.innerWidth, rolagem: document.documentElement.scrollWidth };
+      });
+      assert.ok(sobra.direita <= sobra.largura, `${largura}px: botão gabileite.dev sai da tela`);
+      assert.ok(sobra.rolagem <= largura, `${largura}px: página rola pro lado`);
+      await page.close();
+    }
+  });
+
+  test('no desktop, as etiquetas aparecem numa linha só', async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    await page.goto(srv.url + '/en-us');
+    for (const tag of await page.locator('.nav-tags .tag').all()) {
+      assert.ok(await tag.isVisible());
+      const h = (await tag.boundingBox()).height;
+      assert.ok(h < 34, `etiqueta quebrou linha (altura ${h})`);
+    }
+    await page.close();
+  });
+
+    test('não dá pra remover abaixo de 3 pessoas', async () => {
     const page = await abrir();
     assert.ok(await page.locator('.pessoa .rm').first().isDisabled());
     await page.click('#add-pessoa');
