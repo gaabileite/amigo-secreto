@@ -1,0 +1,140 @@
+/* Blockio — generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #efefed; /* Fundo da página, atrás dos cards e seções. Tom neutro medido a olho nos quadros do shot (aproximado). Texto `ink` e `ink-muted` assentam aqui. */
+  --surface: #f9f9f9; /* Cards, seções arredondadas, tabela e cabeçalho. Paleta oficial #F9F9F9. Texto `ink` e `ink-muted` assentam aqui. */
+  --ink: #040404; /* Texto principal, títulos, números de destaque, ícones e traço dos sparklines em `canvas` e `surface`. Paleta oficial #040404. */
+  --ink-muted: #5c5c5b; /* Texto secundário, rótulos, legendas e cabeçalhos de tabela em `canvas` e `surface`. Paleta oficial #5C5C5B (claro) e #B1B1B1 (escuro). */
+  --line: #b1b1b1; /* Hairlines decorativas e divisores de linhas de tabela. Paleta oficial #B1B1B1. Não use como única borda de controle: use `line-strong`. */
+  --line-strong: #7a7a79; /* Borda de controles (chips, botão fantasma, campos) com contraste 3:1 ou mais sobre `surface` e `canvas`. Derivado de `line`. */
+  --surface-inverse: #040404; /* Fundo do botão primário (GET THE APP), chip selecionado e blocos de ênfase. Texto sobre ele: `on-inverse`. */
+  --on-inverse: #f9f9f9; /* Texto e ícones sobre `surface-inverse`. */
+  --accent: #e2340d; /* Laranja-vermelho de ação e destaque: botão de acento, palavra-chave em títulos grandes ("Kickstart"), barras de gráfico. Em texto só a partir de 24px; para texto pequeno use `accent-text`. Claro: paleta oficial #E2340D. Escuro: derivado, mais claro. */
+  --accent-text: #b32b09; /* Texto pequeno de acento (links, avisos) em `surface` e `canvas`, 4.5:1 ou mais. Derivado de `accent`: o #E2340D oficial dá 4.2:1 no claro. */
+  --on-accent: #040404; /* Texto sobre `accent` (4.6:1 ou mais; branco não passa). */
+  --peach: #ec936a; /* Acento quente suave: palavras de seed phrase, chips de destaque, fundos de ilustração. Texto sobre ele: `ink`. Paleta oficial #EC936A. */
+  --rust: #c94e27; /* Terracota para variação de acento em gráficos, ilustrações e estados de ênfase; preenchimento com `ink` por cima. Claro: paleta oficial #C94E27. Escuro: derivado. */
+  --sage: #cdcdad; /* Verde-oliva claro de fundo para ícones de segurança (biometria) e tiles de apoio. Texto e ícones sobre ele: `ink`. Paleta oficial #CDCDAD. */
+  --shadow-card: 0 1px 2px rgba(4, 4, 4, 0.04), 0 12px 32px rgba(4, 4, 4, 0.06); /* Cards flutuantes sobre `canvas` (mockup do celular, cartão de portfólio). Seções planas não usam sombra. */
+}
+[data-theme="dark"] {
+  --canvas: #0b0b0b;
+  --surface: #151515;
+  --ink: #f9f9f9;
+  --ink-muted: #b1b1b1;
+  --line: #3a3a39;
+  --line-strong: #8a8a89;
+  --surface-inverse: #f9f9f9;
+  --on-inverse: #040404;
+  --accent: #f2603c;
+  --accent-text: #f2603c;
+  --on-accent: #040404;
+  --peach: #ec936a;
+  --rust: #e0724d;
+  --sage: #cdcdad;
+}
+:root {
+  --space-1: 4px; /* Folga mínima entre ícone e rótulo. */
+  --space-2: 8px; /* Espaço entre chips e itens de filtro. */
+  --space-3: 12px; /* Padding vertical de botão e célula de tabela. */
+  --space-4: 16px; /* Padding horizontal de botão, gap de grid. */
+  --space-5: 24px; /* Padding interno de cards. */
+  --space-6: 32px; /* Espaço entre blocos dentro de uma seção. */
+  --space-7: 48px; /* Padding de seções arredondadas. */
+  --space-8: 64px; /* Espaço entre seções. */
+  --space-9: 96px; /* Respiro do herói e do CTA final. */
+  --radius-xs: 4px; /* Botões retangulares (GET THE APP). */
+  --radius-sm: 8px; /* Campos de busca e selects de filtro. */
+  --radius-md: 16px; /* Cards de métrica e blocos de recurso. */
+  --radius-lg: 24px; /* Seções largas que cobrem a página. */
+  --radius-pill: 9999px; /* Chips e botões em pílula. */
+  --dur-fast: 160ms; /* Hover e press de botões e chips. */
+  --dur-base: 280ms; /* Troca de estado, seleção de filtro. */
+  --dur-slow: 640ms; /* Revelação de blocos ao rolar (fade + subida). */
+  --dur-count: 1200ms; /* Contagem animada dos números de destaque. */
+  --dur-hero: 900ms; /* Entrada do título de herói, palavra a palavra. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); /* Entradas: revelação, subida de cards, desenho de linhas. Curva padrão do sistema. */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); /* Hover, cor e sombra. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* Pop curto de ícones e selos (biometria). Use pouco. */
+  --font-sans: "Geist", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-display-xl: 500 72px/72px var(--font-sans); /* Título de herói, uma por página. */
+  --text-display-lg: 500 56px/58px var(--font-sans); /* Título de seção grande (Top tokens, Portfolio overview). */
+  --text-heading: 500 40px/44px var(--font-sans); /* Subtítulos de seção e chamadas de CTA. */
+  --text-stat: 500 48px/52px var(--font-sans); /* Números de destaque (1M+, 500K+, $2B+). */
+  --text-title: 500 24px/30px var(--font-sans); /* Título de card. */
+  --text-body-lg: 400 18px/26px var(--font-sans); /* Texto de apoio sob títulos. */
+  --text-body: 400 15px/22px var(--font-sans); /* Texto corrido. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Rótulos de métricas e notas. */
+  --text-overline: 500 11px/14px var(--font-sans); /* Botões de navegação e cabeçalhos de tabela. Aplique caixa alta por CSS. */
+  --text-mono-data: 500 13px/18px var(--font-mono); /* Preços, variações, TVL e volume em tabelas. */
+}
+.display-xl {
+  font-family: var(--font-sans);
+  font-size: 72px;
+  line-height: 72px;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.display-lg {
+  font-family: var(--font-sans);
+  font-size: 56px;
+  line-height: 58px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.stat {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.body-lg {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.mono-data {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}

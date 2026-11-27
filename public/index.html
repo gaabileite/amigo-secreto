@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mimo. — amigo secreto sem cadastro</title>
+  <meta name="description" content="sorteio de amigo secreto em 1 minuto. sem conta, direto no email de cada um.">
+  <meta name="theme-color" content="#efefed">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23040404'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2' fill='%23e2340d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="/" aria-label="mimo. início">mimo<span>.</span></a>
+    <div class="nav-tags">
+      <span class="tag">sem cadastro</span>
+      <span class="tag tag--hide-sm">grátis</span>
+      <span class="tag tag--hide-sm">secreto de verdade</span>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="hero">
+      <div class="hero-txt">
+        <p class="eyebrow">amigo secreto, versão 2026</p>
+        <h1 class="hero-title" aria-label="sorteia, embrulha, surpreende.">
+          <span class="w">sorteia,</span> <span class="w">embrulha,</span> <span class="w accent">surpreende.</span>
+        </h1>
+        <p class="hero-sub">junta a galera, a gente sorteia e manda no email de cada um. ninguém vê o resultado — nem você.</p>
+        <a class="btn btn--primary btn--lg" href="#form">bora começar ↓</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="blk blk--ink"></div>
+        <div class="blk blk--accent"><span class="bow"></span></div>
+        <div class="blk blk--sage"></div>
+        <div class="blk blk--peach"></div>
+        <div class="blk blk--rust"></div>
+        <div class="dots"></div>
+      </div>
+    </section>
+
+    <section class="steps" aria-label="como funciona">
+      <div class="step reveal"><span class="step-n">01</span><p>coloca nome e email de cada pessoa</p></div>
+      <div class="step reveal" style="--d:60ms"><span class="step-n">02</span><p>define as regrinhas, se quiser</p></div>
+      <div class="step reveal" style="--d:120ms"><span class="step-n">03</span><p>sorteia e cada um recebe o seu por email</p></div>
+    </section>
+
+    <form id="form" class="layout" novalidate>
+      <div class="cards">
+        <section class="card reveal" aria-labelledby="t-nome">
+          <header class="card-head"><span class="num">01</span><h2 id="t-nome">dá um nome pro sorteio</h2></header>
+          <input id="nome" class="input input--big" type="text" maxlength="80" placeholder="ex.: natal da firma, amigas da facul…" autocomplete="off">
+        </section>
+
+        <section class="card reveal" aria-labelledby="t-galera">
+          <header class="card-head">
+            <span class="num">02</span><h2 id="t-galera">quem vai participar</h2>
+            <span class="pill-count" id="contador">0 pessoas</span>
+          </header>
+          <p class="hint">mínimo de 3 pessoas. só precisa de nome e email.</p>
+          <ol id="pessoas" class="pessoas"></ol>
+          <button type="button" id="add-pessoa" class="btn btn--ghost">+ adicionar pessoa</button>
+        </section>
+
+        <section class="card reveal" aria-labelledby="t-regras">
+          <header class="card-head"><span class="num">03</span><h2 id="t-regras">regrinhas</h2><span class="opt">opcional</span></header>
+          <p class="hint">casal, irmãos, quem já se tirou ano passado… escolhe duas pessoas que não podem se tirar.</p>
+          <div class="regra-form">
+            <select id="regra-a" class="input" aria-label="primeira pessoa"></select>
+            <span class="x" aria-hidden="true">✕</span>
+            <select id="regra-b" class="input" aria-label="segunda pessoa"></select>
+            <button type="button" id="add-regra" class="btn btn--primary">adicionar</button>
+          </div>
+          <ul id="regras" class="regras"></ul>
+        </section>
+
+        <section class="card reveal" aria-labelledby="t-role">
+          <header class="card-head"><span class="num">04</span><h2 id="t-role">o rolê</h2><span class="opt">opcional</span></header>
+          <div class="grid-2">
+            <label class="field field--full"><span>onde</span><input id="local" class="input" type="text" maxlength="140" placeholder="ex.: casa da vó, rua das flores 123"></label>
+            <label class="field"><span>dia</span><input id="data" class="input" type="date"></label>
+            <label class="field"><span>hora</span><input id="hora" class="input" type="time"></label>
+          </div>
+        </section>
+
+        <section class="card reveal" aria-labelledby="t-mimo">
+          <header class="card-head"><span class="num">05</span><h2 id="t-mimo">quanto vale o mimo</h2><span class="opt">opcional</span></header>
+          <div class="chips" role="group" aria-label="tipo de valor">
+            <button type="button" class="chip" data-tipo="limite" aria-pressed="false">no máximo</button>
+            <button type="button" class="chip" data-tipo="minimo" aria-pressed="false">no mínimo</button>
+            <button type="button" class="chip" data-tipo="aproximado" aria-pressed="true">mais ou menos</button>
+          </div>
+          <label class="money">
+            <span class="money-pre">r$</span>
+            <input id="valor" type="number" inputmode="decimal" min="1" step="1" placeholder="50" aria-label="valor do presente em reais">
+          </label>
+        </section>
+      </div>
+
+      <aside class="resumo-wrap">
+        <div class="resumo">
+          <p class="eyebrow">resumo</p>
+          <p class="resumo-titulo" id="r-titulo">seu amigo secreto</p>
+          <div class="resumo-stat"><span id="r-n" class="stat-n">0</span><span class="stat-l">pessoas na roda</span></div>
+          <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i></div>
+          <dl class="resumo-lista" id="r-lista"></dl>
+          <ul class="erros" id="erros" role="alert"></ul>
+          <button type="submit" id="sortear" class="btn btn--accent btn--lg btn--block">realizar sorteio</button>
+          <p class="resumo-nota">cada pessoa recebe um email de <b>mimo.sorteio@gmail.com</b> com quem tirou.</p>
+        </div>
+      </aside>
+    </form>
+
+    <section id="pronto" class="pronto" hidden>
+      <div class="pronto-art" aria-hidden="true">
+        <div class="blk blk--accent"></div><div class="blk blk--peach"></div><div class="blk blk--sage"></div><div class="blk blk--ink"></div>
+      </div>
+      <p class="eyebrow" id="p-eyebrow">sorteio feito</p>
+      <h2 class="pronto-title">pronto, tá <span class="accent">sorteado.</span></h2>
+      <p class="hero-sub" id="p-msg"></p>
+      <ul class="erros" id="p-falhas"></ul>
+      <button type="button" id="novo" class="btn btn--primary btn--lg">fazer outro sorteio</button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="logo logo--sm">mimo<span>.</span></span>
+    <span>feito pra quem ama dar presente (e receber também).</span>
+  </footer>
+
+  <template id="tpl-pessoa">
+    <li class="pessoa">
+      <span class="pessoa-n"></span>
+      <input class="input" data-k="nome" type="text" maxlength="60" placeholder="nome" autocomplete="off">
+      <input class="input" data-k="email" type="email" maxlength="120" placeholder="email@exemplo.com" autocomplete="off">
+      <button type="button" class="rm" aria-label="remover pessoa">✕</button>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
