@@ -44,13 +44,16 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     }
   }
 
-  test('carrega sem erros, sem "versão 2026" e com link do github', async () => {
+  test('carrega sem erros, sem ícone do github e com botão pro gabileite.dev', async () => {
     const page = await abrir();
     assert.equal(await page.locator('.pessoa').count(), 3);
     assert.ok(!(await page.content()).includes('versão 2026'));
-    const gh = page.locator('a.gh');
-    assert.equal(await gh.getAttribute('href'), 'https://github.com/gaabileite/amigo-secreto');
-    assert.equal(await gh.getAttribute('target'), '_blank');
+    assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
+    const btn = page.locator('a.autora');
+    assert.ok(await btn.isVisible());
+    assert.equal(await btn.getAttribute('href'), 'https://gabileite.dev');
+    assert.equal(await btn.getAttribute('target'), '_blank');
+    assert.match(await btn.textContent(), /gabileite\.dev/);
     assert.deepEqual(page.errosJs, []);
     await page.close();
   });

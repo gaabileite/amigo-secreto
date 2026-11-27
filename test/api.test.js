@@ -169,7 +169,8 @@ describe('arquivos do site', () => {
     assert.equal(res.status, 200);
     assert.match(html, /<title>mimmo\./);
     assert.ok(!html.includes('versão 2026'));
-    assert.match(html, /href="https:\/\/github\.com\/gaabileite\/amigo-secreto"/);
+    assert.match(html, /<a class="autora" href="https:\/\/gabileite\.dev"/);
+    assert.ok(!/github\.com/.test(html), 'ainda tem link do github');
   });
 
   test('a marca é mimmo. (e não sobrou a antiga)', async () => {

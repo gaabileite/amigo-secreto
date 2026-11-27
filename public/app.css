@@ -56,12 +56,16 @@ input::placeholder { text-transform: lowercase; }
 .lang-btn:hover { color: var(--ink); }
 .lang-btn { text-decoration: none; display: inline-block; }
 .lang-btn[aria-current="page"] { background: var(--surface-inverse); color: var(--on-inverse); pointer-events: none; }
-.gh {
-  display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none;
-  border-radius: var(--radius-pill); background: var(--surface-inverse); color: var(--on-inverse);
+.autora {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 8px 12px; border-radius: var(--radius-pill);
+  background: var(--surface-inverse); color: var(--on-inverse); text-decoration: none;
+  font: var(--text-mono-data); font-size: 12px; line-height: 1;
   transition: transform var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard);
 }
-.gh:hover { transform: translateY(-1px); opacity: .88; }
+.autora:hover { transform: translateY(-1px); opacity: .88; }
+.autora-seta { transition: transform var(--dur-fast) var(--ease-standard); }
+.autora:hover .autora-seta { transform: translate(2px, -2px); }
 .tag {
   font: var(--text-caption); padding: 6px 12px; border-radius: var(--radius-pill);
   border: 1px solid var(--line-strong); color: var(--ink); background: var(--surface);

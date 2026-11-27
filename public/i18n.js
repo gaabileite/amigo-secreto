@@ -12,7 +12,7 @@ export const TEXTOS = {
     'nav.tag1': 'sem cadastro',
     'nav.tag2': 'grátis',
     'nav.tag3': 'secreto de verdade',
-    'nav.github': 'ver o código no github',
+    'nav.autora': 'conhecer quem fez o mimmo. (abre em outra aba)',
     'nav.idioma': 'idioma',
 
     'hero.titulo': 'sorteia, embrulha, surpreende.',
@@ -124,7 +124,7 @@ export const TEXTOS = {
     'nav.tag1': 'no sign-up',
     'nav.tag2': 'free',
     'nav.tag3': 'actually secret',
-    'nav.github': 'view the code on github',
+    'nav.autora': 'meet the maker of mimmo. (opens in a new tab)',
     'nav.idioma': 'language',
 
     'hero.titulo': 'draw, wrap, surprise.',
