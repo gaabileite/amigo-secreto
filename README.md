@@ -34,12 +34,25 @@ pra testar sem mandar email de verdade: `MAIL_DRY_RUN=1 npm start` (os resultado
 ## como funciona
 
 - `public/`: front em html/css/js puro, com os tokens do design system em `tokens.css`
-- `server.js`: api `POST /api/sorteio` que valida, sorteia e envia os emails
+- `public/regras.js`: validação dos campos no navegador ("email inválido", "falta o nome", "email repetido"…)
+- `server.js`: sobe o servidor
+- `lib/app.js`: api `POST /api/sorteio` que valida, sorteia e envia os emails
+- `lib/validacao.js`: validação no servidor
 - `lib/sorteio.js`: sorteio com aleatoriedade criptográfica e backtracking pra respeitar as regrinhas (se for impossível, avisa)
 - `lib/email.js`: template do email
 
 o sorteio acontece no servidor e o resultado nunca volta pro navegador, por isso nem quem organiza consegue ver.
 
+## testes
+
 ```bash
 npm test
+```
+
+- **unitários**: sorteio (restrições, casos impossíveis, distribuição justa), validação, template do email e regras do formulário
+- **integração**: a api de ponta a ponta com um envio de email falso (sucesso, erros, falha parcial ou total de envio)
+- **interface**: navegador de verdade com playwright (mensagens dos campos, regrinhas, fluxo completo). são pulados se o playwright não estiver instalado. para rodar:
+
+```bash
+npm i -D playwright && npx playwright install chromium
 ```

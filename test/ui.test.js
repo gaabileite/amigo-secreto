@@ -1,0 +1,213 @@
+// testes de interface no navegador. precisam do playwright:
+//   npm i -D playwright && npx playwright install chromium
+// sem ele, são pulados.
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { subirApp } from './helpers.js';
+
+let chromium = null;
+try {
+  ({ chromium } = createRequire(import.meta.url)('playwright'));
+} catch { /* sem playwright */ }
+
+describe('interface', { skip: !chromium && 'playwright não instalado' }, () => {
+  let srv;
+  let browser;
+  before(async () => {
+    srv = await subirApp();
+    browser = await chromium.launch();
+  });
+  after(async () => {
+    await browser?.close();
+    await srv?.fechar();
+  });
+
+  async function abrir() {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    const erros = [];
+    page.on('pageerror', (e) => erros.push(e.message));
+    await page.goto(srv.url);
+    page.errosJs = erros;
+    return page;
+  }
+  const nome = (page, i) => page.locator('.pessoa').nth(i).locator('[data-k="nome"]');
+  const email = (page, i) => page.locator('.pessoa').nth(i).locator('[data-k="email"]');
+  const msg = (page, i, k) => page.locator('.pessoa').nth(i).locator(`[data-msg="${k}"]`);
+
+  async function preencher(page, lista) {
+    for (let i = 0; i < lista.length; i++) {
+      if (i >= (await page.locator('.pessoa').count())) await page.click('#add-pessoa');
+      await nome(page, i).fill(lista[i][0]);
+      await email(page, i).fill(lista[i][1]);
+    }
+  }
+
+  test('carrega sem erros, sem "versão 2026" e com link do github', async () => {
+    const page = await abrir();
+    assert.equal(await page.locator('.pessoa').count(), 3);
+    assert.ok(!(await page.content()).includes('versão 2026'));
+    const gh = page.locator('a.gh');
+    assert.equal(await gh.getAttribute('href'), 'https://github.com/gaabileite/amigo-secreto');
+    assert.equal(await gh.getAttribute('target'), '_blank');
+    assert.deepEqual(page.errosJs, []);
+    await page.close();
+  });
+
+  test('mostra "email inválido" ao sair do campo', async () => {
+    const page = await abrir();
+    await nome(page, 0).fill('Ana');
+    await email(page, 0).fill('ana@');
+    await nome(page, 1).focus();
+    assert.equal(await msg(page, 0, 'email').textContent(), 'email inválido');
+    assert.equal(await email(page, 0).getAttribute('aria-invalid'), 'true');
+    // corrigindo, a mensagem some
+    await email(page, 0).fill('ana@x.com');
+    assert.equal(await msg(page, 0, 'email').textContent(), '');
+    assert.equal(await email(page, 0).getAttribute('aria-invalid'), null);
+    await page.close();
+  });
+
+  test('mostra "falta o nome" e "falta o email"', async () => {
+    const page = await abrir();
+    await email(page, 0).fill('ana@x.com');
+    await nome(page, 1).fill('Bia');
+    await nome(page, 2).focus();
+    assert.equal(await msg(page, 0, 'nome').textContent(), 'falta o nome');
+    assert.equal(await msg(page, 1, 'email').textContent(), 'falta o email');
+    await page.close();
+  });
+
+  test('mostra "email repetido" nas duas linhas', async () => {
+    const page = await abrir();
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'A@x.com'], ['Caio', 'c@x.com']]);
+    await page.click('#sortear');
+    assert.equal(await msg(page, 0, 'email').textContent(), 'email repetido');
+    assert.equal(await msg(page, 1, 'email').textContent(), 'email repetido');
+    assert.equal(await msg(page, 2, 'email').textContent(), '');
+    await page.close();
+  });
+
+  test('linha vazia não mostra erro antes de mexer', async () => {
+    const page = await abrir();
+    await nome(page, 0).focus();
+    await nome(page, 1).focus();
+    assert.equal(await msg(page, 0, 'nome').textContent(), '');
+    assert.equal(await msg(page, 0, 'email').textContent(), '');
+    await page.close();
+  });
+
+  test('sortear sem ninguém mostra quantas pessoas faltam', async () => {
+    const page = await abrir();
+    await page.click('#sortear');
+    assert.match(await page.locator('#erros').textContent(), /faltam 3 pessoas pra completar o mínimo de 3/);
+    await nome(page, 0).fill('Ana');
+    await email(page, 0).fill('a@x.com');
+    assert.match(await page.locator('#erros').textContent(), /faltam 2 pessoas/);
+    assert.equal(srv.transporte.enviados.length, 0);
+    await page.close();
+  });
+
+  test('regrinha com a mesma pessoa mostra mensagem', async () => {
+    const page = await abrir();
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+    await page.click('#add-regra');
+    assert.equal(await page.locator('#regra-msg').textContent(), 'escolhe as duas pessoas');
+    await page.selectOption('#regra-a', { label: 'Ana' });
+    await page.selectOption('#regra-b', { label: 'Ana' });
+    await page.click('#add-regra');
+    assert.equal(await page.locator('#regra-msg').textContent(), 'escolhe duas pessoas diferentes');
+    await page.selectOption('#regra-b', { label: 'Bia' });
+    await page.click('#add-regra');
+    assert.equal(await page.locator('.regra').count(), 1);
+    await page.selectOption('#regra-a', { label: 'Bia' });
+    await page.selectOption('#regra-b', { label: 'Ana' });
+    await page.click('#add-regra');
+    assert.equal(await page.locator('#regra-msg').textContent(), 'essa regrinha já existe');
+    await page.close();
+  });
+
+  test('valor inválido mostra mensagem', async () => {
+    const page = await abrir();
+    await page.fill('#valor', '0');
+    assert.equal(await page.locator('#valor-msg').textContent(), 'valor inválido');
+    await page.fill('#valor', '50');
+    assert.equal(await page.locator('#valor-msg').textContent(), '');
+    await page.close();
+  });
+
+  test('data no passado mostra mensagem', async () => {
+    const page = await abrir();
+    await page.fill('#data', '2020-01-01');
+    assert.equal(await page.locator('#data-msg').textContent(), 'essa data já passou');
+    await page.close();
+  });
+
+  test('não dá pra remover abaixo de 3 pessoas', async () => {
+    const page = await abrir();
+    assert.ok(await page.locator('.pessoa .rm').first().isDisabled());
+    await page.click('#add-pessoa');
+    assert.equal(await page.locator('.pessoa').count(), 4);
+    await page.locator('.pessoa .rm').last().click();
+    assert.equal(await page.locator('.pessoa').count(), 3);
+    await page.close();
+  });
+
+  test('resumo acompanha o formulário', async () => {
+    const page = await abrir();
+    await page.fill('#nome', 'Natal da Firma');
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com']]);
+    assert.equal(await page.locator('#r-titulo').textContent(), 'Natal da Firma');
+    assert.equal(await page.locator('#r-n').textContent(), '2');
+    assert.match(await page.locator('#contador').textContent(), /faltam 1/);
+    await page.close();
+  });
+
+  test('fluxo completo: sorteia, envia e mostra a tela de pronto', async () => {
+    srv.transporte.enviados.length = 0;
+    const page = await abrir();
+    await page.fill('#nome', 'Natal');
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com'], ['Duda', 'd@x.com']]);
+    await page.selectOption('#regra-a', { label: 'Ana' });
+    await page.selectOption('#regra-b', { label: 'Bia' });
+    await page.click('#add-regra');
+    await page.fill('#local', 'casa da vó');
+    await page.click('.chip[data-tipo="limite"]');
+    await page.fill('#valor', '80');
+    await page.click('#sortear');
+    await page.locator('#pronto').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#p-msg').textContent(), /4 pessoas receberam/);
+    assert.equal(srv.transporte.enviados.length, 4);
+    const ana = srv.transporte.enviados.find((m) => m.to === 'a@x.com');
+    assert.ok(!/você tirou: bia/.test(ana.text));
+    assert.match(ana.text, /o mimo: até R\$/);
+    // fazer outro limpa tudo
+    await page.click('#novo');
+    assert.equal(await nome(page, 0).inputValue(), '');
+    assert.equal(await page.locator('.regra').count(), 0);
+    assert.deepEqual(page.errosJs, []);
+    await page.close();
+  });
+
+  test('mostra o erro do servidor quando o sorteio é impossível', async () => {
+    const page = await abrir();
+    await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
+    await page.selectOption('#regra-a', { label: 'Ana' });
+    await page.selectOption('#regra-b', { label: 'Bia' });
+    await page.click('#add-regra');
+    await page.click('#sortear');
+    await page.locator('#erros li').waitFor();
+    assert.match(await page.locator('#erros').textContent(), /não dá pra sortear/);
+    await page.close();
+  });
+
+  test('rascunho sobrevive a recarregar a página', async () => {
+    const page = await abrir();
+    await page.fill('#nome', 'Rascunho');
+    await nome(page, 0).fill('Ana');
+    await page.reload();
+    assert.equal(await page.locator('#nome').inputValue(), 'Rascunho');
+    assert.equal(await nome(page, 0).inputValue(), 'Ana');
+    await page.close();
+  });
+});
