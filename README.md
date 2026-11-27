@@ -31,11 +31,32 @@ nunca commite o `.env`: ele já está no `.gitignore`.
 
 pra testar sem mandar email de verdade: `MAIL_DRY_RUN=1 npm start` (os resultados aparecem no terminal).
 
+## hospedando na vercel
+
+o projeto já vem pronto pra vercel: os arquivos de `public/` são servidos direto pela cdn e a api vira uma função (`api/sorteio.js`). não precisa de build.
+
+1. crie uma conta em https://vercel.com entrando com o github
+2. clique em **add new → project** e importe o repositório `amigo-secreto`
+3. em **framework preset**, deixe **other**. não mexa em build command nem output directory (o `vercel.json` já cuida disso)
+4. em **environment variables**, adicione:
+   - `GMAIL_USER` = `mimo.sorteio@gmail.com`
+   - `GMAIL_APP_PASSWORD` = a senha de app do google
+5. clique em **deploy**. em ~1 minuto o site fica no ar num endereço tipo `amigo-secreto.vercel.app`
+
+a cada push na `main`, a vercel publica a nova versão sozinha. se mudar as variáveis depois, faça um **redeploy** pra elas valerem.
+
+limites bons de saber:
+- cada sorteio tem até 60s pra terminar. os emails saem 4 por vez, então grupos grandes cabem com folga
+- uma conta gratuita do gmail envia ~500 emails por dia
+- o plano hobby (grátis) da vercel é só pra uso pessoal, sem fins comerciais
+
 ## como funciona
 
 - `public/`: front em html/css/js puro, com os tokens do design system em `tokens.css`
 - `public/regras.js`: validação dos campos no navegador ("email inválido", "falta o nome", "email repetido"…)
-- `server.js`: sobe o servidor
+- `server.js`: sobe o servidor no seu computador (`npm start`)
+- `api/sorteio.js`: a mesma api como função da vercel
+- `vercel.json`: configuração do deploy
 - `lib/app.js`: api `POST /api/sorteio` que valida, sorteia e envia os emails
 - `lib/validacao.js`: validação no servidor
 - `lib/sorteio.js`: sorteio com aleatoriedade criptográfica e backtracking pra respeitar as regrinhas (se for impossível, avisa)
@@ -50,7 +71,7 @@ npm test
 ```
 
 - **unitários**: sorteio (restrições, casos impossíveis, distribuição justa), validação, template do email e regras do formulário
-- **integração**: a api de ponta a ponta com um envio de email falso (sucesso, erros, falha parcial ou total de envio)
+- **integração**: a api de ponta a ponta com um envio de email falso (sucesso, erros, falha parcial ou total de envio), inclusive simulando o jeito que a vercel entrega as requisições
 - **interface**: navegador de verdade com playwright (mensagens dos campos, regrinhas, fluxo completo). são pulados se o playwright não estiver instalado. para rodar:
 
 ```bash
