@@ -60,7 +60,7 @@ describe('POST /api/sorteio', () => {
       local: 'Bar do Zé', data: '2026-12-20T18:00', valor: { tipo: 'minimo', quantia: 40 },
     });
     const m = srv.transporte.enviados[0];
-    assert.match(m.subject, /amigas da facul/);
+    assert.equal(m.subject, 'Amigas da Facul · resultado do amigo secreto');
     assert.match(m.text, /onde: Bar do Zé/);
     assert.match(m.text, /quando: domingo, 20 de dezembro, às 18:00/);
     assert.match(m.text, /o mimo: a partir de R\$\s?40,00/);
@@ -203,8 +203,8 @@ describe('api em inglês', () => {
     const res = await srv.post({ idioma: 'en', nome: 'Office Party', participantes: pessoas(3), valor: { tipo: 'limite', quantia: 25 } });
     assert.equal(res.status, 200);
     for (const m of srv.transporte.enviados) {
-      assert.match(m.subject, /office party: your secret santa match is here/);
-      assert.match(m.text, /you got: pessoa\d/);
+      assert.equal(m.subject, 'Office Party · secret santa results');
+      assert.match(m.text, /you got: Pessoa\d/);
       assert.match(m.text, /the gift: up to \$25\.00/);
     }
   });
@@ -274,6 +274,6 @@ describe('nome do sorteio e quem organizou na api', () => {
     srv.transporte.enviados.length = 0;
     await srv.post({ nome: 'Natal', organizador: 'Gabi', participantes: pessoas(3) });
     assert.equal(srv.transporte.enviados.length, 3);
-    for (const m of srv.transporte.enviados) assert.match(m.text, /quem organizou: Gabi/);
+    for (const m of srv.transporte.enviados) assert.match(m.text, /organizado por Gabi/);
   });
 });

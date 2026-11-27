@@ -180,7 +180,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     assert.match(await page.locator('#p-msg').textContent(), /4 pessoas receberam/);
     assert.equal(srv.transporte.enviados.length, 4);
     const ana = srv.transporte.enviados.find((m) => m.to === 'a@x.com');
-    assert.ok(!/você tirou: bia/.test(ana.text));
+    assert.ok(!/você tirou: Bia/.test(ana.text));
     assert.match(ana.text, /o mimo: até R\$/);
     // fazer outro limpa tudo
     await page.click('#novo');
@@ -239,7 +239,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     await preencher(page, [['Ana', 'a@x.com'], ['Bia', 'b@x.com'], ['Caio', 'c@x.com']]);
     await page.click('#sortear');
     await page.locator('#pronto').waitFor({ state: 'visible' });
-    for (const m of srv.transporte.enviados) assert.match(m.text, /quem organizou: Gabi/);
+    for (const m of srv.transporte.enviados) assert.match(m.text, /organizado por Gabi/);
     await page.close();
   });
 
@@ -361,7 +361,7 @@ describe('interface', { skip: !chromium && 'playwright não instalado' }, () => 
     assert.equal(await page.locator('#novo').textContent(), 'start a new draw');
     assert.equal(srv.transporte.enviados.length, 3);
     for (const m of srv.transporte.enviados) {
-      assert.match(m.subject, /office party: your secret santa match is here/);
+      assert.equal(m.subject, 'Office Party · secret santa results');
       assert.match(m.text, /the gift: at least \$20\.00/);
     }
     await page.close();

@@ -1,52 +1,95 @@
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarEmail, criarTransporte, LOGO_CID } from '../lib/email.js';
+import { montarEmail, criarTransporte, LOGO_CID, PRESENTE_CID, CADEADO_CID } from '../lib/email.js';
 
 const base = {
   nomeSorteio: 'Natal da Firma',
-  participante: { nome: 'Ana', email: 'ana@x.com' },
-  amigo: { nome: 'Bruno', email: 'bruno@x.com' },
+  participante: { nome: 'Gabriela', email: 'gabi@x.com' },
+  amigo: { nome: 'Lucas', email: 'lucas@x.com' },
   local: '',
   data: '',
   valor: null,
 };
 
 describe('montarEmail', () => {
-  test('assunto e saudação em minúsculas', () => {
-    const { subject, text, html } = montarEmail(base);
-    assert.match(subject, /natal da firma: seu amigo secreto chegou/);
-    assert.match(text, /oi, ana! o sorteio rolou e você tirou: bruno/);
-    assert.match(html, /oi, ana!/);
-    assert.match(html, />bruno</);
+  test('assunto: nome do sorteio + resultado', () => {
+    assert.equal(montarEmail(base).subject, 'Natal da Firma · resultado do amigo secreto');
+  });
+
+  test('assunto sem emoji (ajuda a não cair no spam)', () => {
+    assert.ok(!/\p{Extended_Pictographic}/u.test(montarEmail(base).subject));
+  });
+
+  test('saudação com o nome de quem recebe, como foi digitado', () => {
+    const { html, text } = montarEmail(base);
+    assert.match(html, /oi, <span style="color:#e2340d;">Gabriela!<\/span>/);
+    assert.match(text, /oi, Gabriela! o seu amigo secreto foi sorteado\. você tirou: Lucas/);
+  });
+
+  test('mostra quem foi tirado no destaque', () => {
+    const { html } = montarEmail(base);
+    assert.match(html, /você tirou:<\/p>\s*<span[^>]*background:#e2340d[^>]*>Lucas<\/span>/);
+  });
+
+  test('mostra o nome do sorteio', () => {
+    const { html, text } = montarEmail(base);
+    assert.match(html, />Natal da Firma<\/span>/);
+    assert.match(text, /^Natal da Firma\n/);
+  });
+
+  test('mostra quem organizou, quando informado', () => {
+    const com = montarEmail({ ...base, organizador: 'Gabi' });
+    assert.match(com.html, /organizado por Gabi/);
+    assert.match(com.text, /^Natal da Firma\norganizado por Gabi\n/);
+    assert.ok(!/organizado por/.test(montarEmail(base).html));
+  });
+
+  test('texto do segredo e despedida', () => {
+    const { html, text } = montarEmail(base);
+    for (const t of [html, text]) {
+      assert.match(t, /shhh! guarda segredo até a revelação, combinado\?/);
+      assert.match(t, /boas ideias e um ótimo amigo secreto!/);
+    }
+  });
+
+  test('preview do email (texto que aparece na lista da caixa de entrada)', () => {
+    assert.match(montarEmail(base).html, /<div style="display:none[^"]*">o seu amigo secreto foi sorteado! você tirou: Lucas<\/div>/);
   });
 
   test('sem nome do sorteio usa "amigo secreto"', () => {
-    assert.match(montarEmail({ ...base, nomeSorteio: '' }).subject, /amigo secreto: seu amigo secreto chegou/);
+    assert.equal(montarEmail({ ...base, nomeSorteio: '' }).subject, 'amigo secreto · resultado do amigo secreto');
   });
 
   test('não revela outros participantes', () => {
     const { html, text } = montarEmail(base);
-    assert.ok(!html.includes('bruno@x.com') && !text.includes('bruno@x.com'));
+    assert.ok(!html.includes('lucas@x.com') && !text.includes('lucas@x.com'));
   });
 
-  test('escapa html dos nomes (evita injeção)', () => {
-    const { html } = montarEmail({ ...base, amigo: { nome: '<script>alert(1)</script>' }, local: '<b>x</b>' });
-    assert.ok(!html.includes('<script>'));
+  test('escapa html de tudo que a pessoa digita (evita injeção)', () => {
+    const { html } = montarEmail({
+      ...base,
+      nomeSorteio: '<b>x</b>',
+      organizador: '<img src=x>',
+      participante: { nome: '<i>a</i>' },
+      amigo: { nome: '<script>alert(1)</script>' },
+      local: '<u>y</u>',
+    });
+    assert.ok(!/<script>|<img src=x>|<b>x<\/b>|<i>a<\/i>|<u>y<\/u>/.test(html));
     assert.ok(html.includes('&lt;script&gt;'));
-    assert.ok(!html.includes('<b>x</b>'));
   });
 
-  test('sem detalhes opcionais não mostra a tabela', () => {
-    const { text } = montarEmail(base);
+  test('sem detalhes opcionais não mostra a seção de detalhes', () => {
+    const { html, text } = montarEmail(base);
+    assert.ok(!/detalhes do rolê/.test(html));
     assert.ok(!/quando:|onde:|o mimo:/.test(text));
   });
 
   test('mostra local, data com hora e valor', () => {
     const { text, html } = montarEmail({ ...base, local: 'Casa da vó', data: '2026-12-24T19:30', valor: { tipo: 'limite', quantia: 80 } });
+    assert.match(html, /detalhes do rolê/);
     assert.match(text, /onde: Casa da vó/);
     assert.match(text, /quando: quinta-feira, 24 de dezembro, às 19:30/);
     assert.match(text, /o mimo: até R\$\s?80,00/);
-    assert.match(html, /quinta-feira, 24 de dezembro/);
   });
 
   test('data sem hora', () => {
@@ -60,27 +103,70 @@ describe('montarEmail', () => {
     assert.match(t('aproximado'), /o mimo: por volta de R\$/);
   });
 
-  test('html é um documento completo com a marca', () => {
+  test('html completo, com as cores do design system e rodapé da marca', () => {
     const { html } = montarEmail(base);
     assert.match(html, /^<!doctype html>/);
-    assert.ok(html.includes(`src="cid:${LOGO_CID}"`));
+    assert.match(html, /<html lang="pt-br">/);
+    for (const cor of ['#efefed', '#f9f9f9', '#040404', '#e2340d', '#ec936a', '#cdcdad']) assert.ok(html.includes(cor), cor);
+    assert.match(html, /enviado por mimmo\./);
+    assert.match(montarEmail(base).text, /— mimmo\.$/);
+  });
+
+  test('anexa logo, presente e cadeado, todos referenciados no html', () => {
+    const { html, attachments } = montarEmail(base);
+    assert.deepEqual(attachments.map((a) => a.cid), [LOGO_CID, PRESENTE_CID, CADEADO_CID]);
+    for (const a of attachments) {
+      assert.ok(html.includes(`src="cid:${a.cid}"`), a.cid);
+      assert.equal(a.contentType, 'image/png');
+      assert.deepEqual([...a.content.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `${a.filename} é png`);
+    }
     assert.match(html, /alt="mimmo\."/);
   });
+});
 
-  test('rodapé e assinatura com a marca mimmo.', () => {
-    const { html, text } = montarEmail(base);
-    assert.match(html, /enviado por mimmo\./);
-    assert.match(text, /— mimmo\.$/);
-    assert.match(montarEmail({ ...base, idioma: 'en' }).html, /sent by mimmo\./);
+describe('montarEmail em inglês', () => {
+  const en = { ...base, idioma: 'en', nomeSorteio: 'Office Party' };
+
+  test('assunto, saudação e segredo em inglês', () => {
+    const { subject, text, html } = montarEmail(en);
+    assert.equal(subject, 'Office Party · secret santa results');
+    assert.match(text, /hi, Gabriela! your secret santa match is in\. you got: Lucas/);
+    assert.match(text, /shhh! keep it a secret until the big reveal, ok\?/);
+    assert.match(text, /happy gifting and have a great secret santa!/);
+    assert.match(html, /<html lang="en">/);
+    assert.ok(!/você|sorteado|guarda segredo|boas ideias/.test(html));
   });
 
-  test('anexa a logo em png referenciada no html', () => {
-    const { attachments } = montarEmail(base);
-    assert.equal(attachments.length, 1);
-    assert.equal(attachments[0].cid, LOGO_CID);
-    assert.equal(attachments[0].contentType, 'image/png');
-    // assinatura de arquivo png
-    assert.deepEqual([...attachments[0].content.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  test('quem organizou em inglês', () => {
+    assert.match(montarEmail({ ...en, organizador: 'Gabi' }).html, /hosted by Gabi/);
+  });
+
+  test('sem nome do sorteio usa "secret santa"', () => {
+    assert.equal(montarEmail({ ...en, nomeSorteio: '' }).subject, 'secret santa · secret santa results');
+  });
+
+  test('data em inglês com hora de 12h', () => {
+    assert.match(montarEmail({ ...en, data: '2026-12-24T19:30' }).text, /when: thursday, december 24, at 7:30 pm/);
+    assert.match(montarEmail({ ...en, data: '2026-12-24T09:05' }).text, /at 9:05 am/);
+    assert.match(montarEmail({ ...en, data: '2026-12-24T00:15' }).text, /at 12:15 am/);
+    assert.match(montarEmail({ ...en, data: '2026-12-24T12:00' }).text, /at 12:00 pm/);
+  });
+
+  test('valor em dólar', () => {
+    const t = (tipo) => montarEmail({ ...en, valor: { tipo, quantia: 50 } }).text;
+    assert.match(t('limite'), /the gift: up to \$50\.00/);
+    assert.match(t('minimo'), /the gift: at least \$50\.00/);
+    assert.match(t('aproximado'), /the gift: around \$50\.00/);
+  });
+
+  test('detalhes e rodapé em inglês', () => {
+    const { html } = montarEmail({ ...en, local: 'x' });
+    assert.match(html, /party details/);
+    assert.match(html, /nobody \(not even the organizer\) saw the results/);
+  });
+
+  test('idioma desconhecido cai pro português', () => {
+    assert.match(montarEmail({ ...base, idioma: 'de' }).text, /você tirou: Lucas/);
   });
 });
 
@@ -117,58 +203,5 @@ describe('criarTransporte', () => {
     assert.ok(t);
     assert.equal(t.options.auth.pass, 'abcdefghijklmnop');
     assert.equal(t.options.auth.user, 'mimo@x.com');
-  });
-});
-
-describe('montarEmail em inglês', () => {
-  const en = { ...base, idioma: 'en' };
-
-  test('assunto, saudação e segredo em inglês', () => {
-    const { subject, text, html } = montarEmail(en);
-    assert.match(subject, /natal da firma: your secret santa match is here/);
-    assert.match(text, /hi, ana! the names are drawn and you got: bruno/);
-    assert.match(text, /keep it a secret, ok\?/);
-    assert.match(html, /<html lang="en">/);
-    assert.ok(!/você|sorteio rolou|guarda segredo/.test(html));
-  });
-
-  test('sem nome do sorteio usa "secret santa"', () => {
-    assert.match(montarEmail({ ...en, nomeSorteio: '' }).subject, /secret santa: your secret santa match is here/);
-  });
-
-  test('data em inglês com hora de 12h', () => {
-    assert.match(montarEmail({ ...en, data: '2026-12-24T19:30' }).text, /when: thursday, december 24, at 7:30 pm/);
-    assert.match(montarEmail({ ...en, data: '2026-12-24T09:05' }).text, /at 9:05 am/);
-    assert.match(montarEmail({ ...en, data: '2026-12-24T00:15' }).text, /at 12:15 am/);
-    assert.match(montarEmail({ ...en, data: '2026-12-24T12:00' }).text, /at 12:00 pm/);
-  });
-
-  test('valor em dólar', () => {
-    const t = (tipo) => montarEmail({ ...en, valor: { tipo, quantia: 50 } }).text;
-    assert.match(t('limite'), /the gift: up to \$50\.00/);
-    assert.match(t('minimo'), /the gift: at least \$50\.00/);
-    assert.match(t('aproximado'), /the gift: around \$50\.00/);
-  });
-
-  test('rodapé em inglês', () => {
-    assert.match(montarEmail(en).html, /nobody \(not even the organizer\) saw the results/);
-  });
-
-  test('idioma desconhecido cai pro português', () => {
-    assert.match(montarEmail({ ...base, idioma: 'de' }).text, /você tirou: bruno/);
-  });
-});
-
-describe('quem organizou no email', () => {
-  test('aparece quando informado', () => {
-    assert.match(montarEmail({ ...base, organizador: 'Gabi' }).text, /quem organizou: Gabi/);
-    assert.match(montarEmail({ ...base, organizador: 'Gabi', idioma: 'en' }).text, /hosted by: Gabi/);
-  });
-  test('some quando não informado', () => {
-    assert.ok(!/quem organizou/.test(montarEmail(base).text));
-  });
-  test('é escapado no html', () => {
-    const { html } = montarEmail({ ...base, organizador: '<img src=x>' });
-    assert.ok(!html.includes('<img src=x>'));
   });
 });
