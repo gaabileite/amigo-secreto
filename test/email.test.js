@@ -1,6 +1,6 @@
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarEmail, criarTransporte, LOGO_CID, PRESENTE_CID, CADEADO_CID } from '../lib/email.js';
+import { montarEmail, criarTransporte, LOGO_CID, PRESENTE_CID, CADEADO_CID, CANTOS } from '../lib/email.js';
 
 const base = {
   nomeSorteio: 'Natal da Firma',
@@ -44,12 +44,20 @@ describe('montarEmail', () => {
     assert.ok(!/organizado por/.test(montarEmail(base).html));
   });
 
-  test('texto do segredo e despedida', () => {
+  test('texto do segredo, sem a despedida "boas ideias"', () => {
     const { html, text } = montarEmail(base);
     for (const t of [html, text]) {
       assert.match(t, /shhh! guarda segredo até a revelação, combinado\?/);
-      assert.match(t, /boas ideias e um ótimo amigo secreto!/);
+      assert.ok(!/boas ideias/.test(t));
     }
+  });
+
+  test('modo escuro: blocos de cor fixa são imagens, não fundos que o gmail inverte', () => {
+    const { html } = montarEmail(base);
+    // nenhum bloco colorido feito com background (sobrou só o ponto do divisor e o destaque do nome)
+    for (const cor of ['#ec936a', '#cdcdad']) assert.ok(!html.includes(`background:${cor}`), cor);
+    for (const c of CANTOS) assert.ok(html.includes(`src="cid:${c.cid}"`), c.cid);
+    assert.match(html, /src="cid:cadeado@mimo" width="44" height="44"/);
   });
 
   test('preview do email (texto que aparece na lista da caixa de entrada)', () => {
@@ -107,14 +115,14 @@ describe('montarEmail', () => {
     const { html } = montarEmail(base);
     assert.match(html, /^<!doctype html>/);
     assert.match(html, /<html lang="pt-br">/);
-    for (const cor of ['#efefed', '#f9f9f9', '#040404', '#e2340d', '#ec936a', '#cdcdad']) assert.ok(html.includes(cor), cor);
+    for (const cor of ['#efefed', '#f9f9f9', '#040404', '#e2340d']) assert.ok(html.includes(cor), cor);
     assert.match(html, /enviado por mimmo\./);
     assert.match(montarEmail(base).text, /— mimmo\.$/);
   });
 
-  test('anexa logo, presente e cadeado, todos referenciados no html', () => {
+  test('anexa logo, presente, cadeado e cantos, todos referenciados no html', () => {
     const { html, attachments } = montarEmail(base);
-    assert.deepEqual(attachments.map((a) => a.cid), [LOGO_CID, PRESENTE_CID, CADEADO_CID]);
+    assert.deepEqual(attachments.map((a) => a.cid), [LOGO_CID, PRESENTE_CID, CADEADO_CID, ...CANTOS.map((c) => c.cid)]);
     for (const a of attachments) {
       assert.ok(html.includes(`src="cid:${a.cid}"`), a.cid);
       assert.equal(a.contentType, 'image/png');
@@ -132,9 +140,8 @@ describe('montarEmail em inglês', () => {
     assert.equal(subject, 'Office Party · secret santa results');
     assert.match(text, /hi, Gabriela! your secret santa match is in\. you got: Lucas/);
     assert.match(text, /shhh! keep it a secret until the big reveal, ok\?/);
-    assert.match(text, /happy gifting and have a great secret santa!/);
     assert.match(html, /<html lang="en">/);
-    assert.ok(!/você|sorteado|guarda segredo|boas ideias/.test(html));
+    assert.ok(!/você|sorteado|guarda segredo|boas ideias|happy gifting/.test(html));
   });
 
   test('quem organizou em inglês', () => {
